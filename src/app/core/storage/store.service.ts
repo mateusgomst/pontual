@@ -99,11 +99,11 @@ export class StoreService {
     this.data.update((d) => ({ ...d, prefs: { ...d.prefs, ...patch } }));
   }
 
-  /** Volta a aparência ao padrão, mantendo o tema e o "ganhar minutos". */
+  /** Volta a aparência ao padrão, mantendo o tema, o "ganhar minutos" e o aviso de saída. */
   resetAppearance(): void {
     this.data.update((d) => ({
       ...d,
-      prefs: { ...DEFAULT_PREFS, theme: d.prefs.theme, gain: d.prefs.gain },
+      prefs: { ...DEFAULT_PREFS, theme: d.prefs.theme, gain: d.prefs.gain, notifyExit: d.prefs.notifyExit },
     }));
   }
 

@@ -11,23 +11,22 @@
     <div class="grid grid-cols-2 gap-3">
       <div>
         <label class="label" for="c-in">Entrada</label>
-        <input
-          id="c-in"
-          type="time"
-          class="field"
-          [value]="solved() === 'entrance' ? '' : fmtClock(entrance())"
-          [placeholder]="solved() === 'entrance' && result() ? fmtClock(result()!.entrance) : ''"
-          (change)="setEntrance($any($event.target).value)"
+        <app-time-input
+          inputId="c-in"
+          label="entrada"
+          [value]="solved() === 'entrance' ? null : entrance()"
+          [suggest]="solved() === 'entrance' && result() ? result()!.entrance : null"
+          (changed)="entrance.set($event)"
         />
       </div>
       <div>
         <label class="label" for="c-out">Saída</label>
-        <input
-          id="c-out"
-          type="time"
-          class="field"
-          [value]="solved() === 'exit' ? '' : fmtClock(exit())"
-          (change)="setExit($any($event.target).value)"
+        <app-time-input
+          inputId="c-out"
+          label="saída"
+          [value]="solved() === 'exit' ? null : exit()"
+          [suggest]="solved() === 'exit' && result() ? result()!.exit : null"
+          (changed)="exit.set($event)"
         />
       </div>
     </div>

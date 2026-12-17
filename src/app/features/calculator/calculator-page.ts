@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ClockService } from '../../core/clock.service';
 import { dailyExpected, scheduleFor, solveEntranceExit } from '../../core/domain/calculator';
-import { formatClock, formatDuration, parseHHmm } from '../../core/domain/time';
+import { formatClock, formatDuration } from '../../core/domain/time';
 import { StoreService } from '../../core/storage/store.service';
 import { Balance } from '../../shared/balance';
 import { Icon } from '../../shared/icon';
+import { TimeInput } from '../../shared/time-input';
 
 const LUNCH_MIN = 30;
 const LUNCH_MAX = 180;
@@ -12,7 +13,7 @@ const LUNCH_MAX = 180;
 /** Modo Entrada/Saída da calcponto: conta rápida, nada é salvo. */
 @Component({
   selector: 'app-calculator-page',
-  imports: [Icon, Balance],
+  imports: [Icon, Balance, TimeInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './calculator-page.html',
 })
@@ -48,14 +49,6 @@ export default class CalculatorPage {
     if (this.exit() !== null && this.entrance() === null) return 'entrance';
     return null;
   });
-
-  protected setEntrance(v: string): void {
-    this.entrance.set(parseHHmm(v));
-  }
-
-  protected setExit(v: string): void {
-    this.exit.set(parseHHmm(v));
-  }
 
   protected stepLunch(delta: number): void {
     this.lunch.update((l) => Math.min(LUNCH_MAX, Math.max(LUNCH_MIN, l + delta)));
