@@ -39,9 +39,23 @@ export class ThemeService {
       html.style.setProperty('--accent', theme === 'dark' ? accent.dark : accent.light);
       html.style.setProperty('--r-ctl', `${radius.ctl}px`);
       html.style.setProperty('--r-panel', `${radius.panel}px`);
-      html.style.setProperty('--app-font', p.font === DEFAULT_FONT ? "'Inter Variable'" : `'${p.font}'`);
+      html.style.setProperty('--app-font', p.font === DEFAULT_FONT ? "'IBM Plex Sans Variable'" : `'${p.font}'`);
       this.loadFont(p.font);
+      this.setFavicon(accent.light);
     });
+  }
+
+  /** Favicon na cor de destaque escolhida (o arquivo estático é o padrão azul). */
+  private setFavicon(color: string): void {
+    const link = this.doc.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) return;
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="${color}"/>` +
+      '<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M39.6 15.7A18 18 0 1 0 48.3 24.4" stroke-width="4.5"/>' +
+      '<path d="M32 18.5v1.5M45.5 32H44M32 45.5V44M18.5 32H20" stroke-width="2.5" opacity=".7"/>' +
+      '<path d="M25 27l7 7L47.5 18.5" stroke-width="4.5"/></g></svg>';
+    link.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 
   private loadFont(font: string): void {

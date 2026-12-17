@@ -6,6 +6,7 @@ import { ThemeService } from './core/theme.service';
 import { Balance } from './shared/balance';
 import { Icon, IconName } from './shared/icon';
 import { ThemeToggle } from './shared/theme-toggle';
+import { Logo } from './shared/logo';
 
 interface NavItem {
   path: string;
@@ -22,7 +23,7 @@ interface NavItem {
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Balance, ThemeToggle],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Balance, ThemeToggle, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex h-dvh flex-col md:flex-row overflow-hidden' },
   template: `
@@ -33,7 +34,7 @@ interface NavItem {
     <!-- Mobile: barra superior -->
     <header class="md:hidden flex items-center gap-2 h-14 shrink-0 px-4 border-b border-hairline bg-surface">
       <a routerLink="/dia" class="flex items-center gap-2 font-semibold tracking-tight mr-auto">
-        <img src="favicon.svg" alt="" class="size-7" />
+        <app-logo class="size-7" />
         Pontual
       </a>
       <a routerLink="/historico" class="flex items-center gap-1.5 rounded-[var(--r-ctl)] px-2 py-1 text-sm" aria-label="Banco de horas">
@@ -52,7 +53,7 @@ interface NavItem {
         class="flex items-center justify-center xl:justify-start gap-2.5 xl:px-2.5 pb-5 xl:pb-6 font-semibold tracking-tight"
         aria-label="Pontual"
       >
-        <img src="favicon.svg" alt="" class="size-8 xl:size-7" />
+        <app-logo class="size-8 xl:size-7" />
         <span class="hidden xl:inline">Pontual</span>
       </a>
       <nav aria-label="Principal" class="flex flex-col gap-0.5">

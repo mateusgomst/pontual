@@ -1,9 +1,10 @@
 /** Opções de personalização. Cada lista é a fonte de verdade para validação e para a tela. */
 
-export const DEFAULT_FONT = 'Inter';
+export const DEFAULT_FONT = 'IBM Plex Sans';
 
-/** Inter vem embutida (sem rede). As demais, populares no Google Fonts para interface, vêm do CDN. */
+/** IBM Plex Sans vem embutida (sem rede). As demais, populares no Google Fonts para interface, vêm do CDN. */
 export const FONTS = [
+  'IBM Plex Sans',
   'Inter',
   'Roboto',
   'Open Sans',
@@ -17,7 +18,6 @@ export const FONTS = [
   'DM Sans',
   'Manrope',
   'Plus Jakarta Sans',
-  'IBM Plex Sans',
   'Figtree',
   'Outfit',
   'Rubik',
@@ -77,10 +77,10 @@ export const DEFAULT_PREFS: Prefs = {
   gain: false,
   font: DEFAULT_FONT,
   fontSize: 16,
-  accent: 'lavanda',
-  radius: 'suave',
+  accent: 'azul',
+  radius: 'reto',
   reduceMotion: false,
-  weekStart: 1,
+  weekStart: 0,
 };
 
 /** Lê preferências de fonte externa; qualquer campo inválido volta ao padrão. */

@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, DOCUMENT, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
-import { ACCENTS, FONTS, FONT_SIZES, Prefs, RADII, WEEK_STARTS } from '../../core/appearance';
+import { ACCENTS, DEFAULT_FONT, FONTS, FONT_SIZES, Prefs, RADII, WEEK_STARTS } from '../../core/appearance';
 import { ClockService } from '../../core/clock.service';
 import { dailyExpected } from '../../core/domain/calculator';
 import { Schedule } from '../../core/domain/models';
@@ -50,6 +50,7 @@ export default class SettingsPage {
   protected readonly fmtDur = formatDuration;
 
   protected readonly fonts = FONTS;
+  protected readonly defaultFont = DEFAULT_FONT;
   protected readonly fontSizes = FONT_SIZES;
   protected readonly accents = ACCENTS;
   protected readonly radii = RADII;

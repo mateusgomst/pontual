@@ -208,7 +208,7 @@
               (click)="setPref('font', f)"
               class="flex h-9 items-center justify-between gap-2 rounded-[max(2px,calc(var(--r-ctl)-3px))] px-2.5 text-left text-[15px]"
               [class]="on ? 'bg-accent-soft text-ink font-medium' : 'hover:bg-surface-2'"
-              [style.font-family]="f === 'Inter' ? 'Inter Variable' : '&quot;' + f + '&quot;, ' + 'system-ui'"
+              [style.font-family]="f === defaultFont ? 'IBM Plex Sans Variable' : '&quot;' + f + '&quot;, ' + 'system-ui'"
             >
               <span class="truncate">{{ f }}</span>
               @if (on) {
@@ -217,7 +217,7 @@
             </button>
           }
         </div>
-        <p class="mt-1.5 text-xs text-mute">A Inter vem com o app. As outras são baixadas do Google Fonts ao escolher.</p>
+        <p class="mt-1.5 text-xs text-mute">A IBM Plex Sans vem com o app. As outras são baixadas do Google Fonts ao escolher.</p>
       </div>
 
       <div>

@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/ibm-plex-sans';
 @import '@angular/cdk/overlay-prebuilt.css';
 
 /* Tema escuro: segue o sistema, salvo override em <html data-theme>. */
@@ -20,13 +20,13 @@
   --mute: #737373;
   --hairline: #ebebeb;
   --hairline-strong: #d4d4d4;
-  --accent: #5b5bd6;
+  --accent: #2563eb;
   --accent-hover: color-mix(in srgb, var(--accent) 85%, #000);
   --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --on-accent: #ffffff;
-  --app-font: 'Inter Variable';
-  --r-ctl: 8px;
-  --r-panel: 12px;
+  --app-font: 'IBM Plex Sans Variable';
+  --r-ctl: 3px;
+  --r-panel: 4px;
   --pos: #15803d;
   --pos-soft: #e8f5ec;
   --neg: #b91c1c;
@@ -46,7 +46,7 @@
   --mute: #8b8b91;
   --hairline: #26262a;
   --hairline-strong: #36363b;
-  --accent: #8b8ef2;
+  --accent: #60a5fa;
   --accent-hover: color-mix(in srgb, var(--accent) 85%, #fff);
   --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --on-accent: #0b0b0c;
