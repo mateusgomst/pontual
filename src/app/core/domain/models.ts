@@ -1,10 +1,11 @@
 /** Data local no formato `YYYY-MM-DD`. */
 export type IsoDate = string;
 
-export type DayKind = 'work' | 'off' | 'holiday' | 'vacation' | 'sick';
+export type DayKind = 'work' | 'remote' | 'off' | 'holiday' | 'vacation' | 'sick';
 
 export const DAY_KINDS: readonly { value: DayKind; label: string }[] = [
   { value: 'work', label: 'Dia de trabalho' },
+  { value: 'remote', label: 'Home office' },
   { value: 'off', label: 'Folga' },
   { value: 'holiday', label: 'Feriado' },
   { value: 'vacation', label: 'Férias' },

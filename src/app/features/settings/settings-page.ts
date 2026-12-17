@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { ACCENTS, DEFAULT_FONT, FONTS, FONT_SIZES, Prefs, RADII, WEEK_STARTS } from '../../core/appearance';
 import { ClockService } from '../../core/clock.service';
 import { dailyExpected } from '../../core/domain/calculator';
-import { Schedule } from '../../core/domain/models';
-import { formatDuration, isIsoDate, toIsoDate } from '../../core/domain/time';
+import { mergeErp, parseErp } from '../../core/domain/erp-import';
+import { DayRecord, Schedule } from '../../core/domain/models';
+import { formatClock, formatDuration, isIsoDate, toIsoDate } from '../../core/domain/time';
 import { StoreService } from '../../core/storage/store.service';
 import { ThemeService } from '../../core/theme.service';
-import { fullDate } from '../../shared/format';
+import { fullDate, kindLabel, weekdayShort } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ThemeToggle } from '../../shared/theme-toggle';
 
@@ -21,6 +22,31 @@ const WEEK = [
   { d: 5, l: 'Sex' },
   { d: 6, l: 'Sáb' },
   { d: 0, l: 'Dom' },
+];
+
+/** Guia do ⓘ no modal do ERP: um print anotado por passo. */
+const ERP_STEPS = [
+  {
+    img: 'erp-guia/1.webp',
+    alt: 'Dashboard do ERP Sysout com o Demonstrativo de Ponto destacado',
+    title: 'Abra o ERP e faça login',
+    text: 'Entre no ERP Sysout. Depois do login você cai no Dashboard, com o Demonstrativo de Ponto.',
+    keys: [] as string[],
+  },
+  {
+    img: 'erp-guia/2.webp',
+    alt: 'Página do ERP toda selecionada depois do Ctrl+A',
+    title: 'Copie a página inteira',
+    text: 'Clique em qualquer lugar da página, selecione tudo e copie. Pode vir menu e rodapé junto: o Pontual só lê as linhas com data.',
+    keys: ['Ctrl + A', 'Ctrl + C'],
+  },
+  {
+    img: 'erp-guia/3.webp',
+    alt: 'Modal do Pontual com o texto colado e a prévia dos dias',
+    title: 'Cole aqui e confira',
+    text: 'Volte ao Pontual e cole no campo abaixo. Confira a prévia dos dias que vão mudar e clique em Aplicar.',
+    keys: ['Ctrl + V'],
+  },
 ];
 
 interface Draft {
@@ -44,6 +70,7 @@ export default class SettingsPage {
   private readonly dialog = inject(Dialog);
   private readonly clock = inject(ClockService);
   private readonly confirmTpl = viewChild.required<TemplateRef<unknown>>('confirm');
+  private readonly erpTpl = viewChild.required<TemplateRef<unknown>>('erp');
 
   protected readonly presets = PRESETS;
   protected readonly week = WEEK;
@@ -76,8 +103,47 @@ export default class SettingsPage {
   protected readonly importMsg = signal<{ ok: boolean; text: string } | null>(null);
   protected readonly dayCount = computed(() => Object.keys(this.store.days()).length);
 
+  protected readonly erpSteps = ERP_STEPS;
+  protected readonly weekdayShort = weekdayShort;
+  protected readonly erpText = signal('');
+  protected readonly erpGuide = signal(false);
+  protected readonly erpStep = signal(0);
+  protected readonly erpParsed = computed(() => parseErp(this.erpText()));
+  protected readonly erpRead = computed(() => new Set([...this.erpParsed().days.keys(), ...this.erpParsed().abonos.keys()]).size);
+  protected readonly erpChanges = computed(() => mergeErp(this.store.days(), this.erpParsed()));
+  protected readonly erpMsg = signal<string | null>(null);
+
   constructor() {
     this.loadFontPreviews();
+  }
+
+  protected toggleHomeDay(day: number): void {
+    const days = this.prefs().homeDays;
+    this.setPref('homeDays', days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort());
+  }
+
+  protected openErp(): void {
+    this.erpText.set('');
+    this.erpStep.set(0);
+    this.erpGuide.set(false);
+    this.dialog.open(this.erpTpl(), {
+      ariaLabelledBy: 'erp-title',
+      panelClass: 'w-[min(880px,calc(100vw-2rem))]',
+      backdropClass: 'bg-black/40',
+    });
+  }
+
+  protected applyErp(): void {
+    const changes = this.erpChanges();
+    this.store.applyDays(changes.map((c) => c.after));
+    this.erpMsg.set(`${changes.length} ${changes.length === 1 ? 'dia atualizado' : 'dias atualizados'} pelo ERP.`);
+  }
+
+  /** "08:10–12:00, 13:00–…" ou o tipo do dia quando não há batida. */
+  protected dayLabel(r: DayRecord | undefined): string {
+    const ps = (r?.periods ?? []).filter((p) => p.start !== null || p.end !== null);
+    if (!ps.length) return !r || r.kind === 'work' ? 'sem batidas' : kindLabel(r.kind);
+    return ps.map((p) => `${formatClock(p.start) || '?'}–${formatClock(p.end) || '…'}`).join(', ');
   }
 
   protected setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): void {
