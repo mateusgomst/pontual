@@ -1,44 +1,48 @@
-# Calculadora Ponto
+# Calculadora de Ponto
 
-Aplicativo Ionic/Angular para registrar batidas de ponto, calcular horas trabalhadas por dia e acompanhar saldo em relação à jornada esperada.
+Calcula a hora de saída e o saldo do dia com as mesmas regras da calculadora que o time já usa, e
+guarda o **histórico de cada dia** para conferir horas trabalhadas e banco de horas. Tudo fica no
+`localStorage` do navegador; não há servidor nem conta.
 
 ## Stack
 
-- Ionic 7.
-- Angular 16.
-- Capacitor 5.
-- Bootstrap e Moment.js.
+Angular 22 (standalone, zoneless, signals), Tailwind CSS v4, Angular CDK e Vitest.
 
-## Funcionalidades
+## Regras de cálculo
 
-- Registro de entradas e saídas por turno.
-- Cálculo de minutos trabalhados por dia.
-- Tolerância automática para arredondar jornadas próximas da carga esperada.
-- Configuração da jornada esperada por data.
-- Visualização por abas de ponto e calendário.
-- Persistência local via `localStorage`.
+- **Jornada diária** = carga semanal ÷ dias úteis (44h em 5 dias = 8h48; 42h = 8h24; 40h = 8h).
+- **Vigências:** cada regra vale a partir de uma data. Mudar a carga não altera os dias anteriores.
+- **Tolerância** (padrão ±10 min): total dentro da faixa conta como a jornada exata.
+- **Saída prevista:** entrada do período aberto + (jornada − tolerância − já trabalhado).
+  **Ganhar minutos** soma o ganho (padrão +21) para sair com saldo positivo.
+- **Banco de horas:** soma o saldo dos dias fechados. Dia sem batida ou com período aberto fica de
+  fora. Folga, feriado, férias e atestado têm jornada zero.
+- Saída menor que a entrada conta como turno que cruza a meia-noite.
+- Diferença deliberada da calcponto: no modo Entrada/Saída, "ganhar minutos" com a saída informada
+  **adianta** a entrada calculada (lá ela atrasava e gerava saldo negativo).
+
+As regras estão em `src/app/core/domain/calculator.ts`, com testes em `calculator.spec.ts`.
 
 ## Estrutura
 
-- `src/app/pages/punch-clock/`: tela de batida de ponto.
-- `src/app/pages/calendar/`: visão de calendário.
-- `src/app/components/`: componentes compartilhados, como abas e calendário.
-- `src/app/services/punch.service.ts`: regras de armazenamento e cálculo de horas.
+- `src/app/core/domain/`: modelos, tempo e cálculo (TypeScript puro).
+- `src/app/core/storage/`: store em `localStorage` (chave `calcponto:v1`), validação e backup.
+- `src/app/features/`: telas Hoje (`day`), Histórico (`history`), Calculadora (`calculator`) e
+  Configurações (`settings`).
+- `src/app/shared/`: ícones, saldo e formatação de datas.
 
-## Setup Local
+## Comandos
 
 ```bash
 npm install
-npm start
+npm start          # http://localhost:4200
+npm test           # Vitest
+npm run build      # gera dist/calculadora-ponto/browser
 ```
 
-## Comandos Úteis
+## Dados
 
-- `npm run build`: gera o build web.
-- `npm test`: executa os testes Angular.
-- `npm run lint`: executa o lint.
-
-## Observações
-
-- Os dados ficam no navegador usando a chave `calculadora-ponto` no `localStorage`.
-- Para builds mobile, use os comandos do Capacitor conforme a plataforma desejada.
+- JSON ilegível no `localStorage` não derruba o app: a cópia é guardada em `calcponto:corrupt:<ts>`
+  e um aviso aparece no topo.
+- Exportar e importar JSON fica em Configurações. Importar valida o arquivo antes de substituir.
+- Os dados ficam em texto claro no navegador. Em máquina compartilhada, use "Apagar todos os dados".
