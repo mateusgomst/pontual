@@ -1,7 +1,23 @@
-# Pontual
+<p align="center">
+  <img src="public/favicon.svg" width="88" alt="Logo do Pontual: relógio com os ponteiros formando um visto">
+</p>
 
-Calculadora de ponto com histórico. Registre as batidas, veja a hora de saída e acompanhe o
-banco de horas dia a dia. Tudo fica no navegador: sem conta, sem servidor.
+<h1 align="center">Pontual</h1>
+
+<p align="center">
+  Calculadora de ponto com histórico. Registre as batidas, veja a hora de saída e acompanhe o
+  banco de horas dia a dia. Tudo fica no navegador: sem conta, sem servidor.
+</p>
+
+![Tela Hoje: saída prevista, régua do dia e períodos batidos](docs/hoje.png)
+
+<details>
+<summary>Mais telas: tema escuro e histórico</summary>
+
+![Tela Hoje no tema escuro](docs/hoje-escuro.png)
+![Histórico em calendário com horas e saldo de cada dia](docs/historico.png)
+
+</details>
 
 ## O que faz
 
