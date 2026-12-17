@@ -1,0 +1,94 @@
+<header class="mb-7">
+  <h1 class="text-2xl md:text-[28px] font-semibold leading-tight">Calculadora</h1>
+  <p class="mt-1 text-sm text-mute">
+    Informe a entrada ou a saída e o almoço; o outro horário sai pronto. Nada aqui é salvo no histórico.
+  </p>
+</header>
+
+<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start max-w-4xl">
+  <section class="panel p-5 md:p-6 grid gap-5" aria-labelledby="calc-in">
+    <h2 id="calc-in" class="font-semibold">Horários</h2>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="label" for="c-in">Entrada</label>
+        <input
+          id="c-in"
+          type="time"
+          class="field"
+          [value]="solved() === 'entrance' ? '' : fmtClock(entrance())"
+          [placeholder]="solved() === 'entrance' && result() ? fmtClock(result()!.entrance) : ''"
+          (change)="setEntrance($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <label class="label" for="c-out">Saída</label>
+        <input
+          id="c-out"
+          type="time"
+          class="field"
+          [value]="solved() === 'exit' ? '' : fmtClock(exit())"
+          (change)="setExit($any($event.target).value)"
+        />
+      </div>
+    </div>
+    <div>
+      <span class="label" id="lunch-label">Almoço</span>
+      <div class="flex items-center gap-2" role="group" aria-labelledby="lunch-label">
+        <button class="btn btn-icon" (click)="stepLunch(-30)" [disabled]="lunch() <= lunchMin" aria-label="Menos 30 minutos de almoço">
+          <app-icon name="left" />
+        </button>
+        <output class="w-24 text-center text-lg font-semibold num" aria-live="polite">{{ fmtDur(lunch()) }}</output>
+        <button class="btn btn-icon" (click)="stepLunch(30)" [disabled]="lunch() >= lunchMax" aria-label="Mais 30 minutos de almoço">
+          <app-icon name="right" />
+        </button>
+        <span class="text-xs text-mute">de 0:30 a 3:00</span>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+      <button
+        type="button"
+        role="switch"
+        [attr.aria-checked]="gain()"
+        (click)="gain.set(!gain())"
+        class="inline-flex items-center gap-2.5 text-sm font-medium cursor-pointer"
+      >
+        <span class="relative h-5 w-9 rounded-full transition-colors" [class]="gain() ? 'bg-accent' : 'bg-hairline-strong'">
+          <span class="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform" [class.translate-x-4]="gain()"></span>
+        </span>
+        Ganhar minutos <span class="text-mute num">+{{ schedule().gainMin }}</span>
+      </button>
+      <button class="btn btn-ghost" (click)="reset()"><app-icon name="x" /> Limpar</button>
+    </div>
+  </section>
+
+  <section class="panel p-5 md:p-6" aria-labelledby="calc-out" aria-live="polite">
+    <h2 id="calc-out" class="text-sm font-medium text-body">
+      {{ solved() === 'entrance' ? 'Entrada necessária' : solved() === 'exit' ? 'Saída prevista' : 'Resultado' }}
+    </h2>
+    @if (result(); as r) {
+      <p class="mt-1 text-5xl font-semibold tracking-tight num">
+        {{ solved() === 'entrance' ? fmtClock(r.entrance) : fmtClock(r.exit) }}
+      </p>
+      <dl class="mt-6 grid grid-cols-3 gap-4 text-sm num">
+        <div>
+          <dt class="text-mute">Tempo total</dt>
+          <dd class="mt-0.5 text-lg font-semibold">{{ fmtDur(r.worked) }}</dd>
+        </div>
+        <div>
+          <dt class="text-mute">Considerado</dt>
+          <dd class="mt-0.5 text-lg font-semibold">{{ fmtDur(r.considered) }}</dd>
+        </div>
+        <div>
+          <dt class="text-mute">Saldo</dt>
+          <dd class="mt-0.5 text-lg font-semibold"><app-balance [value]="r.balance" /></dd>
+        </div>
+      </dl>
+      <p class="mt-5 border-t border-hairline pt-4 text-sm text-body num">
+        {{ fmtClock(r.entrance) }} → {{ fmtClock(r.exit) }} com {{ fmtDur(lunch()) }} de almoço, jornada de {{ fmtDur(expected()) }}.
+      </p>
+    } @else {
+      <p class="mt-1 text-5xl font-semibold tracking-tight text-hairline-strong num" aria-hidden="true">--:--</p>
+      <p class="mt-3 text-sm text-body">Preencha a entrada, a saída ou as duas.</p>
+    }
+  </section>
+</div>
