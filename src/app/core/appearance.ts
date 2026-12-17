@@ -70,6 +70,10 @@ export interface Prefs {
   reduceMotion: boolean;
   /** 0 = domingo, 1 = segunda. */
   weekStart: 0 | 1;
+  /** Dias fixos de home office valem como palpite: bater ponto no dia o torna presencial. */
+  homeOffice: boolean;
+  /** 0 = domingo … 6 = sábado. */
+  homeDays: number[];
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -81,6 +85,8 @@ export const DEFAULT_PREFS: Prefs = {
   radius: 'reto',
   reduceMotion: false,
   weekStart: 0,
+  homeOffice: true,
+  homeDays: [2, 3],
 };
 
 /** Lê preferências de fonte externa; qualquer campo inválido volta ao padrão. */
@@ -96,6 +102,11 @@ export function parsePrefs(raw: Record<string, unknown>): Prefs {
     radius: pick(raw['radius'], RADII.map((r) => r.value), DEFAULT_PREFS.radius),
     reduceMotion: raw['reduceMotion'] === true,
     weekStart: pick(raw['weekStart'], [0, 1] as const, DEFAULT_PREFS.weekStart),
+    homeOffice: raw['homeOffice'] !== false,
+    homeDays:
+      Array.isArray(raw['homeDays']) && raw['homeDays'].every((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+        ? [...new Set(raw['homeDays'] as number[])]
+        : [...DEFAULT_PREFS.homeDays],
   };
 }
 

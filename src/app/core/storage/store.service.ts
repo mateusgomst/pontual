@@ -66,6 +66,11 @@ export class StoreService {
     });
   }
 
+  /** Grava vários dias de uma vez (ex.: importação do ERP), substituindo os existentes. */
+  applyDays(records: readonly DayRecord[]): void {
+    this.data.update((d) => ({ ...d, days: { ...d.days, ...Object.fromEntries(records.map((r) => [r.date, r])) } }));
+  }
+
   setPeriods(date: IsoDate, periods: Period[]): void {
     this.saveDay(date, { periods });
   }
@@ -99,11 +104,17 @@ export class StoreService {
     this.data.update((d) => ({ ...d, prefs: { ...d.prefs, ...patch } }));
   }
 
-  /** Volta a aparência ao padrão, mantendo o tema e o "ganhar minutos". */
+  /** Volta a aparência ao padrão, mantendo o tema, o "ganhar minutos" e o home office. */
   resetAppearance(): void {
     this.data.update((d) => ({
       ...d,
-      prefs: { ...DEFAULT_PREFS, theme: d.prefs.theme, gain: d.prefs.gain },
+      prefs: {
+        ...DEFAULT_PREFS,
+        theme: d.prefs.theme,
+        gain: d.prefs.gain,
+        homeOffice: d.prefs.homeOffice,
+        homeDays: d.prefs.homeDays,
+      },
     }));
   }
 

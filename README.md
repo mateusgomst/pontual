@@ -27,6 +27,8 @@
 - **Configurações:** jornada com vigência por data (44h, 42h, 40h…), backup em JSON e
   aparência: tema, cor de destaque (o logo acompanha), fonte (IBM Plex Sans embutida e mais 20 do Google Fonts), tamanho do texto, cantos, início
   da semana e redução de animações.
+- **Integrações > ERP Sysout:** copie o Dashboard do ERP (Ctrl+A, Ctrl+C) e cole no modal. O Pontual lê
+  as batidas e os abonos, mostra a prévia do que muda e só grava ao aplicar. O ⓘ do modal tem o passo a passo.
 - **O que diz a lei** (`/lei`, link no Histórico e em Configurações): horas extras, banco de horas,
   jornada 44h → 42h → 40h e registro de ponto, com o link de cada regra para a fonte oficial e a data
   da pesquisa. Base em [`docs/pesquisa-horas-extras.md`](docs/pesquisa-horas-extras.md).
@@ -42,6 +44,10 @@
 - **Banco de horas:** soma o saldo dos dias fechados. Dia sem batida ou com período aberto fica de
   fora. Folga, feriado, férias e atestado têm jornada zero.
 - Saída menor que a entrada conta como turno que cruza a meia-noite.
+- **Home office** (padrão: ligado, ter e qua): dia útil marcado e sem batida tem jornada zero. Bateu
+  ponto, o dia conta como presencial, com jornada normal.
+- **Importação do ERP:** a batida do ERP vence a local; batida local que o ERP ainda não mostra fica.
+  Abono "Híbrido" vira home office e feriado vira Feriado, só em dia sem batida. Dia vazio no ERP não apaga nada.
 
 As regras estão em `src/app/core/domain/calculator.ts`, com testes em `calculator.spec.ts`.
 

@@ -9,20 +9,26 @@ import { StoreService } from './storage/store.service';
 export class LedgerService {
   private readonly store = inject(StoreService);
 
+  private readonly homeDays = computed(() => {
+    const p = this.store.prefs();
+    return p.homeOffice ? p.homeDays : [];
+  });
+
   /** Banco de horas de todos os dias registrados. */
   readonly bank = computed(() => {
     const schedules = this.store.schedules();
-    const days = this.store.days();
-    return summarize(Object.values(days).map((d) => dayResult(d.date, d, schedules)));
+    const home = this.homeDays();
+    return summarize(Object.values(this.store.days()).map((d) => dayResult(d.date, d, schedules, home)));
   });
 
   day(date: IsoDate): DayResult {
-    return dayResult(date, this.store.days()[date], this.store.schedules());
+    return dayResult(date, this.store.days()[date], this.store.schedules(), this.homeDays());
   }
 
   range(from: IsoDate, to: IsoDate): DayResult[] {
     const days = this.store.days();
     const schedules = this.store.schedules();
-    return dateRange(from, to).map((d) => dayResult(d, days[d], schedules));
+    const home = this.homeDays();
+    return dateRange(from, to).map((d) => dayResult(d, days[d], schedules, home));
   }
 }

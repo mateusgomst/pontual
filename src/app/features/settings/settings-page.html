@@ -131,6 +131,49 @@
     </ul>
   </section>
 
+  <!-- Integrações -->
+  <section class="panel p-5 md:p-6 shrink-0" aria-labelledby="int-title">
+    <h2 id="int-title" class="font-semibold">Integrações</h2>
+    <p class="mt-1 text-sm text-body">Traga as batidas do ponto oficial copiando a página do ERP. Nada sai deste navegador.</p>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <button class="btn btn-primary" (click)="openErp()"><app-icon name="upload" /> Atualizar com ERP Sysout</button>
+      @if (erpMsg(); as m) {
+        <p role="status" class="flex items-center gap-2 text-sm font-medium text-pos"><app-icon name="check" /> {{ m }}</p>
+      }
+    </div>
+
+    <div class="mt-5 border-t border-hairline pt-5 grid gap-3">
+      <button
+        type="button"
+        role="switch"
+        [attr.aria-checked]="prefs().homeOffice"
+        (click)="setPref('homeOffice', !prefs().homeOffice)"
+        class="flex items-center justify-between gap-3 text-left cursor-pointer"
+      >
+        <span>
+          <span class="block text-sm font-medium">Tenho home office</span>
+          <span class="block text-xs text-mute">Dia marcado sem batida conta como jornada cumprida. Bateu ponto, vale como presencial.</span>
+        </span>
+        <span class="relative h-5 w-9 shrink-0 rounded-full transition-colors" [class]="prefs().homeOffice ? 'bg-accent' : 'bg-hairline-strong'">
+          <span class="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform" [class.translate-x-4]="prefs().homeOffice"></span>
+        </span>
+      </button>
+      @if (prefs().homeOffice) {
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Dias de home office">
+          @for (w of week; track w.d) {
+            @let on = prefs().homeDays.includes(w.d);
+            <button type="button" class="btn h-8 px-3" [class.btn-primary]="on" [attr.aria-pressed]="on" (click)="toggleHomeDay(w.d)">
+              @if (on) {
+                <app-icon name="check" [size]="13" />
+              }
+              {{ w.l }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
   <!-- Backup -->
   <section class="panel p-5 md:p-6 shrink-0" aria-labelledby="backup-title">
     <h2 id="backup-title" class="font-semibold">Backup</h2>
@@ -285,6 +328,100 @@
     <div class="mt-6 flex justify-end gap-2">
       <button class="btn" (click)="ref.close(false)" cdkFocusInitial>Cancelar</button>
       <button class="btn btn-primary !bg-neg !border-neg" (click)="ref.close(true)">Apagar tudo</button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #erp let-ref="dialogRef">
+  <div class="panel p-5 md:p-6 max-h-[calc(100vh-2rem)] overflow-y-auto" style="box-shadow: 0 24px 64px rgb(0 0 0 / 0.25)">
+    <div class="flex items-start gap-2">
+      <h2 id="erp-title" class="flex-1 text-lg font-semibold">Atualizar com ERP Sysout</h2>
+      <button
+        class="btn btn-ghost btn-icon"
+        [attr.aria-pressed]="erpGuide()"
+        [attr.aria-expanded]="erpGuide()"
+        aria-controls="erp-guide"
+        (click)="erpGuide.set(!erpGuide())"
+        aria-label="Como copiar do ERP"
+        title="Como copiar do ERP"
+      >
+        <app-icon name="info" />
+      </button>
+      <button class="btn btn-ghost btn-icon" (click)="ref.close()" aria-label="Fechar"><app-icon name="x" /></button>
+    </div>
+
+    @if (erpGuide()) {
+      @let st = erpSteps[erpStep()];
+      <div id="erp-guide" class="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_240px] rounded-[var(--r-panel)] border border-hairline bg-surface-2 p-3 md:p-4">
+        <img [src]="st.img" [alt]="st.alt" class="w-full rounded-[var(--r-ctl)] border border-hairline bg-white" />
+        <div class="flex flex-col gap-2">
+          <p class="text-xs font-medium text-mute num">Passo {{ erpStep() + 1 }} de {{ erpSteps.length }}</p>
+          <h3 class="font-semibold">{{ st.title }}</h3>
+          <p class="text-sm text-body">{{ st.text }}</p>
+          @if (st.keys.length) {
+            <p class="flex flex-wrap gap-1.5">
+              @for (k of st.keys; track k) {
+                <kbd class="rounded-[var(--r-ctl)] border border-hairline-strong bg-surface px-2 py-0.5 text-sm font-semibold">{{ k }}</kbd>
+              }
+            </p>
+          }
+          @if (erpStep() === 0) {
+            <a href="https://erp.sysout.com.br/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-accent underline underline-offset-4">
+              Abrir o ERP <app-icon name="external" [size]="13" />
+            </a>
+          }
+          <div class="mt-auto flex gap-1.5 pt-2">
+            <button class="btn btn-icon" (click)="erpStep.set(erpStep() - 1)" [disabled]="erpStep() === 0" aria-label="Passo anterior"><app-icon name="left" /></button>
+            <button class="btn btn-icon" (click)="erpStep.set(erpStep() + 1)" [disabled]="erpStep() === erpSteps.length - 1" aria-label="Próximo passo"><app-icon name="right" /></button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <label class="label mt-4" for="erp-text">Cole aqui a página do ERP (Ctrl + V)</label>
+    <textarea
+      id="erp-text"
+      class="field !h-32 py-2 font-mono text-xs"
+      placeholder="17/12/2026    Quinta-feira    Não    08:14    11:40 …"
+      [value]="erpText()"
+      (input)="erpText.set($any($event.target).value)"
+      cdkFocusInitial
+    ></textarea>
+
+    @if (erpText().trim()) {
+      @if (!erpRead()) {
+        <p role="alert" class="mt-3 flex items-center gap-2 text-sm font-medium text-neg">
+          <app-icon name="alert" /> Nenhuma linha do Demonstrativo encontrada. Copie a página do Dashboard inteira.
+        </p>
+      } @else if (!erpChanges().length) {
+        <p role="status" class="mt-3 flex items-center gap-2 text-sm font-medium text-pos">
+          <app-icon name="check" /> {{ erpRead() }} dias lidos. Tudo já está igual ao ERP.
+        </p>
+      } @else {
+        <p role="status" class="mt-3 text-sm text-body">
+          {{ erpRead() }} dias lidos, <strong class="font-semibold text-ink">{{ erpChanges().length }} vão mudar</strong>:
+        </p>
+        <ul class="mt-2 max-h-56 overflow-y-auto rounded-[var(--r-ctl)] border border-hairline text-sm num">
+          @for (c of erpChanges(); track c.date) {
+            <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 px-3 py-2 border-b border-hairline last:border-0">
+              <span class="font-medium">{{ weekdayShort(c.date) }} {{ c.date.slice(8) }}/{{ c.date.slice(5, 7) }}</span>
+              <span class="min-w-0">
+                <span class="text-mute line-through">{{ dayLabel(c.before) }}</span>
+                <app-icon name="right" [size]="12" class="mx-1 text-mute" />
+                <span class="font-medium">{{ dayLabel(c.after) }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    <p class="mt-3 text-xs text-mute">
+      O ERP vence nas batidas que mostra. Batida sua que o ERP ainda não registrou continua até a próxima atualização.
+    </p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button class="btn" (click)="ref.close()">Cancelar</button>
+      <button class="btn btn-primary" [disabled]="!erpChanges().length" (click)="applyErp(); ref.close()">Aplicar</button>
     </div>
   </div>
 </ng-template>

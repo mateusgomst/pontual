@@ -109,15 +109,24 @@ export interface DayResult {
   schedule: Schedule;
 }
 
+/**
+ * `homeDays`: dias da semana de home office (0 = domingo). Dia útil sem batida nesses dias vira
+ * home office; qualquer batida torna o dia presencial, mesmo marcado como home office.
+ */
 export function dayResult(
   date: IsoDate,
   record: DayRecord | undefined,
   schedules: readonly Schedule[],
+  homeDays: readonly number[] = [],
 ): DayResult {
   const schedule = scheduleFor(date, schedules);
-  const kind = record?.kind ?? 'work';
   const periods = record?.periods ?? [];
   const punches = periods.reduce((n, p) => n + (p.start !== null ? 1 : 0) + (p.end !== null ? 1 : 0), 0);
+  let kind = record?.kind ?? 'work';
+  if (punches && kind === 'remote') kind = 'work';
+  else if (!punches && kind === 'work' && homeDays.includes(weekday(date)) && schedule.workdays.includes(weekday(date))) {
+    kind = 'remote';
+  }
   const hasOpen = periods.some((p) => (p.start === null) !== (p.end === null));
   const status: DayStatus = punches === 0 ? 'empty' : hasOpen ? 'incomplete' : 'complete';
   const expected = expectedFor(date, kind, schedule);
