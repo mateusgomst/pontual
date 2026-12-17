@@ -1,8 +1,7 @@
-<p align="center">
-  <img src="public/favicon.svg" width="88" alt="Logo do Pontual: relógio com os ponteiros formando um visto">
-</p>
-
-<h1 align="center">Pontual</h1>
+<h1 align="center">
+  <img src="public/favicon.svg" width="88" alt="Logo do Pontual: relógio com os ponteiros formando um visto"><br>
+  Pontual
+</h1>
 
 <p align="center">
   Calculadora de ponto com histórico. Registre as batidas, veja a hora de saída e acompanhe o
@@ -26,7 +25,7 @@
   horas acumulado.
 - **Calculadora:** conta rápida pela entrada ou pela saída e pelo tempo de almoço, sem salvar.
 - **Configurações:** jornada com vigência por data (44h, 42h, 40h…), backup em JSON e
-  aparência: tema, cor de destaque, fonte (20 do Google Fonts), tamanho do texto, cantos, início
+  aparência: tema, cor de destaque (o logo acompanha), fonte (IBM Plex Sans embutida e mais 20 do Google Fonts), tamanho do texto, cantos, início
   da semana e redução de animações.
 
 ## Regras de cálculo
