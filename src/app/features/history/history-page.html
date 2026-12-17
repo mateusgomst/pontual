@@ -3,19 +3,23 @@
     <h1 class="text-xl md:text-2xl 2xl:text-[28px] font-extrabold tracking-tight leading-tight">Histórico</h1>
     <p class="mt-1 text-sm text-mute hidden sm:block">Horas trabalhadas, saldo de cada dia e banco de horas.</p>
   </div>
-  <div class="flex flex-wrap items-center gap-1.5">
+  <!-- Uma linha só, inclusive no mobile: o mês ocupa só o próprio texto e o segmento (só ícones no mobile) vai para a direita. -->
+  <div class="flex items-center gap-1.5">
     <button class="btn btn-icon" (click)="shift(-1)" aria-label="Mês anterior"><app-icon name="left" /></button>
-    <h2 class="min-w-[10.5rem] text-center font-semibold" aria-live="polite">{{ monthTitle() }}</h2>
+    <h2 class="px-1.5 whitespace-nowrap font-semibold" aria-live="polite">{{ monthTitle() }}</h2>
     <button class="btn btn-icon" (click)="shift(1)" aria-label="Próximo mês"><app-icon name="right" /></button>
     @if (!isCurrentMonth()) {
-      <button class="btn" (click)="thisMonth()">Este mês</button>
+      <!-- Mobile: só o ícone, para o nome do mês não ser cortado -->
+      <button class="btn btn-icon sm:w-auto sm:px-3.5" (click)="thisMonth()" aria-label="Este mês" title="Este mês">
+        <app-icon name="calendar" class="sm:hidden" /><span class="hidden sm:inline">Este mês</span>
+      </button>
     }
-    <div class="seg ml-auto lg:ml-2 3xl:hidden" role="group" aria-label="Visualização">
+    <div class="seg shrink-0 ml-auto 3xl:hidden" role="group" aria-label="Visualização">
       <button type="button" [attr.aria-pressed]="view() === 'calendar'" (click)="setView('calendar')">
-        <app-icon name="grid" [size]="14" /> Calendário
+        <app-icon name="grid" [size]="14" /><span class="sr-only sm:not-sr-only">Calendário</span>
       </button>
       <button type="button" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')">
-        <app-icon name="list" [size]="14" /> Lista
+        <app-icon name="list" [size]="14" /><span class="sr-only sm:not-sr-only">Lista</span>
       </button>
     </div>
   </div>
