@@ -12,6 +12,9 @@
         <h2 id="sched-title" class="font-semibold">Jornada</h2>
         <p class="mt-1 text-sm text-body">
           Cada regra vale a partir de uma data. Mudar a carga (ex.: de 42h para 40h) não altera os dias anteriores.
+          <a routerLink="/lei" class="inline-flex items-center gap-1 text-accent underline underline-offset-4">
+            <app-icon name="book" [size]="13" />Prazos da lei: 42h e 40h</a
+          >
         </p>
       </div>
       <button class="btn" (click)="newSchedule()" [disabled]="draft() !== null"><app-icon name="plus" /> Nova vigência</button>

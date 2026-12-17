@@ -27,6 +27,9 @@
 - **Configurações:** jornada com vigência por data (44h, 42h, 40h…), backup em JSON e
   aparência: tema, cor de destaque (o logo acompanha), fonte (IBM Plex Sans embutida e mais 20 do Google Fonts), tamanho do texto, cantos, início
   da semana e redução de animações.
+- **O que diz a lei** (`/lei`, link no Histórico e em Configurações): horas extras, banco de horas,
+  jornada 44h → 42h → 40h e registro de ponto, com o link de cada regra para a fonte oficial e a data
+  da pesquisa. Base em [`docs/pesquisa-horas-extras.md`](docs/pesquisa-horas-extras.md).
 
 ## Regras de cálculo
 

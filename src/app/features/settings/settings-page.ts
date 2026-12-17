@@ -1,5 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, DOCUMENT, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ACCENTS, DEFAULT_FONT, FONTS, FONT_SIZES, Prefs, RADII, WEEK_STARTS } from '../../core/appearance';
 import { ClockService } from '../../core/clock.service';
 import { dailyExpected } from '../../core/domain/calculator';
@@ -33,7 +34,7 @@ interface Draft {
 
 @Component({
   selector: 'app-settings-page',
-  imports: [Icon, ThemeToggle],
+  imports: [Icon, RouterLink, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-4 lg:h-full lg:min-h-0' },
   templateUrl: './settings-page.html',
