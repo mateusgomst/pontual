@@ -4,10 +4,10 @@ import { ClockService } from '../../core/clock.service';
 import { dailyExpected } from '../../core/domain/calculator';
 import { Schedule } from '../../core/domain/models';
 import { formatDuration, isIsoDate, toIsoDate } from '../../core/domain/time';
-import { ThemePref } from '../../core/storage/app-data';
 import { StoreService } from '../../core/storage/store.service';
 import { fullDate } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ThemeToggle } from '../../shared/theme-toggle';
 
 const PRESETS = [44, 42, 40];
 const WEEK = [
@@ -31,8 +31,9 @@ interface Draft {
 
 @Component({
   selector: 'app-settings-page',
-  imports: [Icon],
+  imports: [Icon, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-col gap-4 lg:h-full lg:min-h-0' },
   templateUrl: './settings-page.html',
 })
 export default class SettingsPage {
@@ -135,10 +136,6 @@ export default class SettingsPage {
   protected remove(s: Schedule): void {
     this.store.removeSchedule(s.id);
     if (this.draft()?.id === s.id) this.draft.set(null);
-  }
-
-  protected setTheme(t: ThemePref): void {
-    this.store.setTheme(t);
   }
 
   protected exportData(): void {

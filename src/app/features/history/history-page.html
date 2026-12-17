@@ -1,10 +1,16 @@
-<header class="flex flex-col sm:flex-row sm:items-end gap-x-6 gap-y-4 mb-7">
+<header class="flex flex-col lg:flex-row lg:items-end gap-x-6 gap-y-3 shrink-0">
   <div class="min-w-0 flex-1">
-    <h1 class="text-2xl md:text-[28px] font-semibold leading-tight">Histórico</h1>
-    <p class="mt-1 text-sm text-mute">Horas trabalhadas, saldo de cada dia e banco de horas.</p>
+    <h1 class="text-xl md:text-2xl 2xl:text-[28px] font-semibold leading-tight">Histórico</h1>
+    <p class="mt-1 text-sm text-mute hidden sm:block">Horas trabalhadas, saldo de cada dia e banco de horas.</p>
   </div>
-  <div class="flex flex-wrap items-center gap-2">
-    <div class="seg" role="group" aria-label="Visualização">
+  <div class="flex flex-wrap items-center gap-1.5">
+    <button class="btn btn-icon" (click)="shift(-1)" aria-label="Mês anterior"><app-icon name="left" /></button>
+    <h2 class="min-w-[10.5rem] text-center font-semibold" aria-live="polite">{{ monthTitle() }}</h2>
+    <button class="btn btn-icon" (click)="shift(1)" aria-label="Próximo mês"><app-icon name="right" /></button>
+    @if (!isCurrentMonth()) {
+      <button class="btn" (click)="thisMonth()">Este mês</button>
+    }
+    <div class="seg ml-auto lg:ml-2 3xl:hidden" role="group" aria-label="Visualização">
       <button type="button" [attr.aria-pressed]="view() === 'calendar'" (click)="setView('calendar')">
         <app-icon name="grid" [size]="14" /> Calendário
       </button>
@@ -16,66 +22,62 @@
 </header>
 
 <!-- Resumo -->
-<section class="panel grid grid-cols-2 lg:grid-cols-4 mb-5" aria-label="Resumo">
-  <div class="p-5 border-b lg:border-b-0 border-r border-hairline">
-    <p class="text-sm text-mute">Banco de horas</p>
-    <app-balance class="mt-1 text-2xl md:text-3xl tracking-tight" [value]="bank().balance" [iconSize]="20" />
-    <p class="mt-1 text-xs text-mute num">{{ bank().countedDays }} dias fechados no total</p>
+<section class="panel grid grid-cols-2 lg:grid-cols-4 shrink-0" aria-label="Resumo">
+  <div class="p-3 sm:p-4 2xl:p-5 border-b lg:border-b-0 border-r border-hairline">
+    <p class="text-xs sm:text-sm text-mute">Banco de horas</p>
+    <app-balance class="mt-1 text-lg sm:text-xl md:text-2xl 2xl:text-3xl tracking-tight" [value]="bank().balance" [iconSize]="18" />
+    <p class="mt-0.5 text-xs text-mute num hidden sm:block">{{ bank().countedDays }} dias fechados no total</p>
   </div>
-  <div class="p-5 border-b lg:border-b-0 lg:border-r border-hairline">
-    <p class="text-sm text-mute">Saldo do mês</p>
-    <app-balance class="mt-1 text-2xl md:text-3xl tracking-tight" [value]="monthSummary().balance" [iconSize]="20" />
-    <p class="mt-1 text-xs text-mute num">{{ monthSummary().countedDays }} dias fechados</p>
+  <div class="p-3 sm:p-4 2xl:p-5 border-b lg:border-b-0 lg:border-r border-hairline">
+    <p class="text-xs sm:text-sm text-mute">Saldo do mês</p>
+    <app-balance class="mt-1 text-lg sm:text-xl md:text-2xl 2xl:text-3xl tracking-tight" [value]="monthSummary().balance" [iconSize]="18" />
+    <p class="mt-0.5 text-xs text-mute num hidden sm:block">{{ monthSummary().countedDays }} dias fechados</p>
   </div>
-  <div class="p-5 border-r border-hairline">
-    <p class="text-sm text-mute">Trabalhado no mês</p>
-    <p class="mt-1 text-2xl md:text-3xl font-semibold tracking-tight num">{{ fmtDur(monthSummary().worked) }}</p>
-    <p class="mt-1 text-xs text-mute num">de {{ fmtDur(monthSummary().expected) }} esperadas nos dias fechados</p>
+  <div class="p-3 sm:p-4 2xl:p-5 border-r border-hairline">
+    <p class="text-xs sm:text-sm text-mute">Trabalhado no mês</p>
+    <p class="mt-1 text-lg sm:text-xl md:text-2xl 2xl:text-3xl font-semibold tracking-tight num">{{ fmtDur(monthSummary().worked) }}</p>
+    <p class="mt-0.5 text-xs text-mute num hidden sm:block">de {{ fmtDur(monthSummary().expected) }} esperadas</p>
   </div>
-  <div class="p-5">
-    <p class="text-sm text-mute">Média por dia</p>
-    <p class="mt-1 text-2xl md:text-3xl font-semibold tracking-tight num">
+  <div class="p-3 sm:p-4 2xl:p-5">
+    <p class="text-xs sm:text-sm text-mute">Média por dia</p>
+    <p class="mt-1 text-lg sm:text-xl md:text-2xl 2xl:text-3xl font-semibold tracking-tight num">
       {{ monthSummary().countedDays ? fmtDur(monthSummary().avgWorked) : '—' }}
     </p>
     @if (incomplete()) {
-      <p class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-warn">
+      <p class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-warn">
         <app-icon name="alert" [size]="12" /> {{ incomplete() }} {{ incomplete() === 1 ? 'dia incompleto' : 'dias incompletos' }}
       </p>
     } @else {
-      <p class="mt-1 text-xs text-mute">nos dias fechados</p>
+      <p class="mt-0.5 text-xs text-mute hidden sm:block">nos dias fechados</p>
     }
   </div>
 </section>
 
-<section class="panel" aria-labelledby="month-title">
-  <div class="flex items-center gap-2 px-4 md:px-5 py-3 border-b border-hairline">
-    <h2 id="month-title" class="font-semibold mr-auto" aria-live="polite">{{ monthTitle() }}</h2>
-    @if (!isCurrentMonth()) {
-      <button class="btn h-8" (click)="thisMonth()">Este mês</button>
-    }
-    <button class="btn btn-icon size-8" (click)="shift(-1)" aria-label="Mês anterior"><app-icon name="left" /></button>
-    <button class="btn btn-icon size-8" (click)="shift(1)" aria-label="Próximo mês"><app-icon name="right" /></button>
-  </div>
-
-  @if (view() === 'calendar') {
-    <div>
-      <div class="grid grid-cols-7 border-b border-hairline" aria-hidden="true">
-        @for (w of weekdays; track w) {
-          <div class="px-2 md:px-3 py-2 text-xs font-medium text-mute">{{ w }}</div>
-        }
-      </div>
+<!-- Calendário e lista: alternados até Full HD, lado a lado a partir dele -->
+<div class="grid gap-4 grid-cols-[minmax(0,1fr)] 3xl:grid-cols-[minmax(0,1fr)_560px] flex-1 min-h-0">
+  <section
+    class="panel flex-col overflow-hidden min-h-0"
+    [class]="view() === 'calendar' ? 'flex' : 'hidden 3xl:flex'"
+    [attr.aria-label]="'Calendário de ' + monthTitle()"
+  >
+    <div class="grid grid-cols-7 border-b border-hairline shrink-0" aria-hidden="true">
+      @for (w of weekdays; track w) {
+        <div class="px-2 md:px-3 py-2 text-xs font-medium text-mute">{{ w }}</div>
+      }
+    </div>
+    <div class="flex-1 min-h-0 grid" [style.grid-template-rows]="'repeat(' + grid().length + ', minmax(0, 1fr))'">
       @for (week of grid(); track week[0].date) {
-        <div class="grid grid-cols-7 border-b border-hairline last:border-0">
+        <div class="grid grid-cols-7 border-b border-hairline last:border-0 min-h-0">
           @for (d of week; track d.date) {
             <a
               [routerLink]="link(d)"
-              class="group relative flex flex-col gap-1 overflow-hidden min-h-[68px] md:min-h-[96px] p-1.5 md:p-2.5 border-r border-hairline last:border-r-0 hover:bg-surface-2 transition-colors"
+              class="relative flex flex-col gap-0.5 min-h-0 overflow-hidden p-1.5 md:p-2.5 border-r border-hairline last:border-r-0 hover:bg-surface-2 transition-colors"
               [class.opacity-40]="!inMonth(d)"
               [class.bg-canvas]="d.expected === 0 && d.kind === 'work'"
               [attr.aria-label]="cellLabel(d)"
             >
               <span
-                class="grid place-items-center size-6 rounded-full text-xs font-medium num"
+                class="grid place-items-center size-6 shrink-0 rounded-full text-xs font-medium num"
                 [class]="d.date === clock.today() ? 'bg-accent text-on-accent' : 'text-body'"
                 >{{ dayNumber(d) }}</span
               >
@@ -83,78 +85,88 @@
                 <span class="mt-auto truncate text-[11px] md:text-xs font-medium text-body">{{ kindLabel(d.kind) }}</span>
               }
               @if (d.status !== 'empty') {
-                <span class="mt-auto text-[11px] md:text-sm font-medium num">{{ fmtDur(d.worked) }}</span>
-                @if (d.counted) {
-                  <app-balance class="text-[11px] md:text-xs [&>span]:hidden sm:[&>span]:inline" [value]="d.balance" [iconSize]="12" />
-                } @else {
-                  <span class="inline-flex items-center gap-1 text-[11px] md:text-xs font-medium text-warn">
-                    <app-icon name="alert" [size]="11" />
-                    <span class="hidden md:inline">{{ d.date === clock.today() ? 'em curso' : 'incompleto' }}</span>
-                  </span>
-                }
+                <span class="mt-auto flex flex-wrap items-center gap-x-1 md:gap-x-1.5 gap-y-0.5">
+                  <span class="text-[10px] sm:text-[11px] md:text-sm font-medium num">{{ fmtDur(d.worked) }}</span>
+                  @if (d.counted) {
+                    <app-balance class="text-[11px] md:text-xs md:basis-full [&>span]:hidden md:[&>span]:inline" [value]="d.balance" [iconSize]="11" />
+                  } @else {
+                    <span class="inline-flex items-center gap-1 text-[11px] md:text-xs md:basis-full font-medium text-warn">
+                      <app-icon name="alert" [size]="11" />
+                      <span class="hidden md:inline">{{ d.date === clock.today() ? 'em curso' : 'incompleto' }}</span>
+                    </span>
+                  }
+                </span>
               }
             </a>
           }
         </div>
       }
     </div>
-  } @else {
+  </section>
+
+  <section
+    class="panel flex-col overflow-hidden min-h-0"
+    [class]="view() === 'list' ? 'flex' : 'hidden 3xl:flex'"
+    aria-label="Dias do mês"
+  >
     @if (weeks().length === 0) {
-      <div class="px-5 py-14 text-center">
+      <div class="m-auto px-5 py-14 text-center">
         <p class="font-medium">Nenhum dia registrado em {{ monthTitle().toLowerCase() }}</p>
         <p class="mt-1 text-sm text-mute">Os dias aparecem aqui assim que você registrar as batidas.</p>
         <a routerLink="/dia" class="btn mt-4">Ir para hoje</a>
       </div>
     }
-    @for (w of weeks(); track w.from) {
-      <div class="border-b border-hairline last:border-0">
-        <div class="flex items-center gap-3 px-4 md:px-5 py-2.5 bg-surface-2 text-sm">
-          <span class="font-medium mr-auto">Semana de {{ weekRange(w) }}</span>
-          <span class="text-mute num">{{ fmtDur(w.worked) }}</span>
-          <app-balance [value]="w.balance" />
+    <div class="relative flex-1 min-h-0 overflow-y-auto">
+      @for (w of weeks(); track w.from) {
+        <div class="border-b border-hairline last:border-0">
+          <div class="sticky top-0 z-10 flex items-center gap-3 px-4 md:px-5 py-2.5 bg-surface-2 text-sm">
+            <span class="font-medium mr-auto">Semana de {{ weekRange(w) }}</span>
+            <span class="text-mute num">{{ fmtDur(w.worked) }}</span>
+            <app-balance [value]="w.balance" />
+          </div>
+          <table class="w-full text-sm">
+            <caption class="sr-only">Dias da semana de {{ weekRange(w) }}</caption>
+            <thead class="sr-only">
+              <tr><th>Dia</th><th>Batidas</th><th>Trabalhado</th><th>Considerado</th><th>Saldo</th></tr>
+            </thead>
+            <tbody>
+              @for (d of w.days; track d.date) {
+                <tr class="border-t border-hairline first:border-0 hover:bg-surface-2 transition-colors">
+                  <td class="pl-4 md:pl-5 py-2.5 w-20">
+                    <a [routerLink]="link(d)" class="font-medium hover:underline underline-offset-4">{{ shortDay(d.date) }}</a>
+                  </td>
+                  <td class="py-2.5 text-body num whitespace-pre hidden md:table-cell">
+                    @if (d.kind !== 'work') {
+                      {{ kindLabel(d.kind) }}{{ d.note ? ' · ' + d.note : '' }}
+                    } @else if (d.status === 'empty') {
+                      <span class="text-mute">sem batidas</span>
+                    } @else {
+                      {{ punches(d.periods) }}
+                    }
+                  </td>
+                  <td class="py-2.5 text-right num w-16">{{ d.status === 'empty' ? '—' : fmtDur(d.worked) }}</td>
+                  <td class="py-2.5 text-right num text-mute w-20 hidden sm:table-cell" title="Considerado (com tolerância)">
+                    {{ d.counted ? fmtDur(d.considered) : '' }}
+                  </td>
+                  <td class="pr-4 md:pr-5 py-2.5 text-right w-28">
+                    @if (d.counted) {
+                      <app-balance [value]="d.balance" />
+                    } @else if (d.status === 'incomplete') {
+                      <span class="inline-flex items-center gap-1 text-xs font-medium text-warn">
+                        <app-icon name="alert" [size]="12" /> {{ d.date === clock.today() ? 'em curso' : 'incompleto' }}
+                      </span>
+                    } @else if (d.kind !== 'work') {
+                      <span class="text-xs text-mute md:hidden">{{ kindLabel(d.kind) }}</span>
+                    } @else {
+                      <span class="text-xs text-mute">fora do saldo</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
-        <table class="w-full text-sm">
-          <caption class="sr-only">Dias da semana de {{ weekRange(w) }}</caption>
-          <thead class="sr-only">
-            <tr><th>Dia</th><th>Batidas</th><th>Trabalhado</th><th>Considerado</th><th>Saldo</th></tr>
-          </thead>
-          <tbody>
-            @for (d of w.days; track d.date) {
-              <tr class="border-t border-hairline first:border-0 hover:bg-surface-2 transition-colors">
-                <td class="pl-4 md:pl-5 py-3 w-24">
-                  <a [routerLink]="link(d)" class="font-medium hover:underline underline-offset-4">{{ shortDay(d.date) }}</a>
-                </td>
-                <td class="py-3 text-body num whitespace-pre hidden md:table-cell">
-                  @if (d.kind !== 'work') {
-                    {{ kindLabel(d.kind) }}{{ d.note ? ' · ' + d.note : '' }}
-                  } @else if (d.status === 'empty') {
-                    <span class="text-mute">sem batidas</span>
-                  } @else {
-                    {{ punches(d.periods) }}
-                  }
-                </td>
-                <td class="py-3 text-right num w-20">{{ d.status === 'empty' ? '—' : fmtDur(d.worked) }}</td>
-                <td class="py-3 text-right num text-mute w-24 hidden sm:table-cell" title="Considerado (com tolerância)">
-                  {{ d.counted ? fmtDur(d.considered) : '' }}
-                </td>
-                <td class="pr-4 md:pr-5 py-3 text-right w-28">
-                  @if (d.counted) {
-                    <app-balance [value]="d.balance" />
-                  } @else if (d.status === 'incomplete') {
-                    <span class="inline-flex items-center gap-1 text-xs font-medium text-warn">
-                      <app-icon name="alert" [size]="12" /> {{ d.date === clock.today() ? 'em curso' : 'incompleto' }}
-                    </span>
-                  } @else if (d.kind !== 'work') {
-                    <span class="text-xs text-mute md:hidden">{{ kindLabel(d.kind) }}</span>
-                  } @else {
-                    <span class="text-xs text-mute">fora do saldo</span>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  }
-</section>
+      }
+    </div>
+  </section>
+</div>

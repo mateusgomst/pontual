@@ -1,107 +1,146 @@
-<header class="flex flex-col sm:flex-row sm:items-end gap-x-6 gap-y-4 mb-7">
+@let r = result();
+
+<!-- Cabeçalho: dia, navegação e tipo do dia -->
+<header class="flex flex-col lg:flex-row lg:items-end gap-x-6 gap-y-3 shrink-0">
   <div class="min-w-0 flex-1">
-    <h1 class="text-2xl md:text-[28px] font-semibold leading-tight">{{ title() }}</h1>
+    <h1 class="text-xl md:text-2xl 2xl:text-[28px] font-semibold leading-tight">{{ title() }}</h1>
     <p class="mt-1 text-sm text-mute num">
       Jornada {{ expectedLabel() }} · {{ schedule().weeklyMinutes / 60 }}h por semana · tolerância ±{{ schedule().toleranceMin }} min
     </p>
   </div>
-  <div class="flex items-center gap-1.5 w-full sm:w-auto">
+  <div class="flex flex-wrap items-center gap-1.5">
     <button class="btn btn-icon" (click)="go(-1)" aria-label="Dia anterior"><app-icon name="left" /></button>
     <label class="sr-only" for="day-date">Data</label>
     <input
       id="day-date"
       type="date"
-      class="field w-auto flex-1 sm:flex-none sm:w-[9.5rem] h-9"
+      class="field h-9 w-[9.5rem]"
       [value]="current()"
       (change)="goTo($any($event.target).value)"
     />
     <button class="btn btn-icon" (click)="go(1)" aria-label="Próximo dia"><app-icon name="right" /></button>
     @if (!isToday()) {
-      <button class="btn ml-1" (click)="goTo(clock.today())">Hoje</button>
+      <button class="btn" (click)="goTo(clock.today())">Hoje</button>
     }
+    <label class="sr-only" for="day-kind">Tipo do dia</label>
+    <select id="day-kind" class="field h-9 w-auto ml-auto lg:ml-1.5" (change)="setKind($any($event.target).value)">
+      @for (k of kinds; track k.value) {
+        <option [value]="k.value" [selected]="k.value === r.kind">{{ k.label }}</option>
+      }
+    </select>
   </div>
 </header>
 
-<div class="grid gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_320px] items-start">
-  <div class="grid gap-5 min-w-0">
-    <!-- Saída prevista: o número que o dev abre a aba para ver -->
-    <section class="panel p-5 md:p-7" aria-labelledby="exit-title">
-      @let r = result();
-      <div class="flex flex-wrap items-start gap-x-10 gap-y-5">
-        <div class="min-w-0">
-          @if (r.status === 'complete') {
-            <h2 id="exit-title" class="text-sm font-medium text-body">Dia fechado</h2>
-            <p class="mt-1 text-5xl md:text-6xl font-semibold tracking-tight num">{{ fmtDur(r.worked) }}</p>
-            <p class="mt-2 text-sm text-body">
-              trabalhadas · <app-balance [value]="r.balance" /> no saldo
-            </p>
-          } @else if (r.expected === 0) {
-            <h2 id="exit-title" class="text-sm font-medium text-body">Sem jornada</h2>
-            <p class="mt-1 text-3xl font-semibold tracking-tight">{{ r.kind === 'work' ? 'Fim de semana' : kindLabel(r.kind) }}</p>
-            <p class="mt-2 text-sm text-body">
-              {{ r.worked ? 'Horas trabalhadas hoje entram como crédito no banco.' : 'Nada a cumprir neste dia.' }}
-            </p>
-          } @else if (predicted() !== null) {
-            <h2 id="exit-title" class="text-sm font-medium text-body">Saída prevista</h2>
-            <p class="mt-1 text-5xl md:text-6xl font-semibold tracking-tight num">{{ fmtClock(predicted()) }}</p>
-            <p class="mt-2 text-sm text-body num">
-              @if (remaining(); as rem) {
-                @if (rem > 0) {
-                  Faltam <strong class="font-semibold text-ink">{{ fmtDur(rem) }}</strong>
-                } @else {
-                  <span class="inline-flex items-center gap-1 font-medium text-pos"><app-icon name="check" [size]="14" /> Já pode sair</span>
-                }
-              } @else if (remaining() === 0) {
-                <span class="inline-flex items-center gap-1 font-medium text-pos"><app-icon name="check" [size]="14" /> Já pode sair</span>
-              } @else {
-                Fecha a jornada de {{ expectedLabel() }}
-              }
-            </p>
-          } @else if (r.status === 'incomplete') {
-            <h2 id="exit-title" class="text-sm font-medium text-body">Batidas incompletas</h2>
-            <p class="mt-1 text-3xl font-semibold tracking-tight">Falta uma entrada</p>
-            <p class="mt-2 text-sm text-body">Há uma saída sem entrada. Corrija os períodos abaixo.</p>
+<!-- Semana: navegação rápida com saldo de cada dia -->
+<nav aria-label="Dias da semana" class="grid grid-cols-7 gap-1.5 md:gap-2 shrink-0">
+  @for (d of week(); track d.date) {
+    <a
+      [routerLink]="d.date === clock.today() ? '/dia' : ['/dia', d.date]"
+      [attr.aria-current]="d.date === current() ? 'date' : null"
+      [attr.aria-label]="weekLabel(d)"
+      class="flex flex-col items-center md:items-start gap-0.5 rounded-lg border px-1 py-1.5 md:px-3 md:py-2 transition-colors"
+      [class]="d.date === current() ? 'border-accent bg-accent-soft' : 'border-hairline bg-surface hover:border-hairline-strong'"
+    >
+      <span
+        class="flex flex-col md:flex-row items-center md:items-baseline md:gap-1 text-xs md:text-sm font-medium leading-tight"
+        [class.text-mute]="d.expected === 0 && d.status === 'empty'"
+      >
+        <span class="text-[10px] md:text-sm text-mute md:text-[inherit]">{{ weekdayShort(d.date) }}</span>
+        <span class="num">{{ dayNum(d.date) }}</span>
+        @if (d.date === clock.today()) {
+          <span class="hidden md:inline-block size-1.5 rounded-full bg-accent self-center" aria-hidden="true"></span>
+        }
+      </span>
+      <span class="flex items-center gap-1.5 text-xs num min-h-4">
+        @if (d.kind !== 'work') {
+          <span class="hidden md:inline text-body truncate">{{ kindLabel(d.kind) }}</span>
+          <app-icon name="dot" [size]="10" class="md:hidden text-mute" />
+        } @else if (d.status !== 'empty') {
+          <span class="hidden md:inline text-body">{{ fmtDur(d.worked) }}</span>
+          @if (d.counted) {
+            <app-balance class="[&>span]:hidden 2xl:[&>span]:inline" [value]="d.balance" [iconSize]="12" />
           } @else {
-            <h2 id="exit-title" class="text-sm font-medium text-body">Saída prevista</h2>
-            <p class="mt-1 text-5xl md:text-6xl font-semibold tracking-tight text-hairline-strong num" aria-hidden="true">--:--</p>
-            <p class="mt-2 text-sm text-body">Registre a entrada para calcular a saída.</p>
+            <app-icon name="alert" [size]="12" class="text-warn" />
           }
-        </div>
+        }
+      </span>
+    </a>
+  }
+</nav>
 
-        <dl class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-4 sm:ml-auto text-sm num">
-          <div>
-            <dt class="text-mute">Trabalhado</dt>
-            <dd class="mt-0.5 text-lg font-semibold">{{ fmtDur(r.worked) }}</dd>
-          </div>
-          <div>
-            <dt class="text-mute">Jornada</dt>
-            <dd class="mt-0.5 text-lg font-semibold">{{ fmtDur(r.expected) }}</dd>
-          </div>
-          <div>
-            <dt class="text-mute">Considerado</dt>
-            <dd class="mt-0.5 text-lg font-semibold">{{ r.status === 'complete' ? fmtDur(r.considered) : '—' }}</dd>
-          </div>
-          <div>
-            <dt class="text-mute">Saldo do dia</dt>
-            <dd class="mt-0.5 text-lg font-semibold">
-              @if (r.status === 'complete') {
-                <app-balance [value]="r.balance" />
-              } @else {
-                <span class="text-mute">em aberto</span>
-              }
-            </dd>
-          </div>
-        </dl>
+<!-- Área principal: saída prevista | períodos -->
+<div
+  class="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(360px,400px)] 2xl:grid-cols-[minmax(0,1fr)_460px] lg:flex-1 lg:min-h-0"
+>
+  <section class="panel flex flex-col p-5 lg:p-6 2xl:p-8 short:p-5 lg:min-h-0 lg:overflow-y-auto" aria-labelledby="exit-title">
+    <div class="flex flex-wrap items-start gap-x-10 gap-y-5">
+      <div class="min-w-0">
+        @if (r.status === 'complete') {
+          <h2 id="exit-title" class="text-sm font-medium text-body">Dia fechado</h2>
+          <p class="hero-num">{{ fmtDur(r.worked) }}</p>
+          <p class="mt-2 text-sm text-body">trabalhadas · <app-balance [value]="r.balance" /> no saldo</p>
+        } @else if (r.expected === 0) {
+          <h2 id="exit-title" class="text-sm font-medium text-body">Sem jornada</h2>
+          <p class="mt-1 text-3xl font-semibold tracking-tight">{{ r.kind === 'work' ? 'Fim de semana' : kindLabel(r.kind) }}</p>
+          <p class="mt-2 text-sm text-body">
+            {{ r.worked ? 'Horas trabalhadas neste dia entram como crédito no banco.' : 'Nada a cumprir neste dia.' }}
+          </p>
+        } @else if (predicted() !== null) {
+          <h2 id="exit-title" class="text-sm font-medium text-body">Saída prevista</h2>
+          <p class="hero-num">{{ fmtClock(predicted()) }}</p>
+          <p class="mt-2 text-sm text-body num">
+            @if (remaining() === null) {
+              Fecha a jornada de {{ expectedLabel() }}
+            } @else if (remaining()! > 0) {
+              Faltam <strong class="font-semibold text-ink">{{ fmtDur(remaining()!) }}</strong>
+            } @else {
+              <span class="inline-flex items-center gap-1 font-medium text-pos"><app-icon name="check" [size]="14" /> Já pode sair</span>
+            }
+          </p>
+        } @else if (r.status === 'incomplete') {
+          <h2 id="exit-title" class="text-sm font-medium text-body">Batidas incompletas</h2>
+          <p class="mt-1 text-3xl font-semibold tracking-tight">Falta uma entrada</p>
+          <p class="mt-2 text-sm text-body">Há uma saída sem entrada. Corrija os períodos.</p>
+        } @else {
+          <h2 id="exit-title" class="text-sm font-medium text-body">Saída prevista</h2>
+          <p class="hero-num text-hairline-strong" aria-hidden="true">--:--</p>
+          <p class="mt-2 text-sm text-body">Registre a entrada para calcular a saída.</p>
+        }
       </div>
 
+      <dl class="grid grid-cols-4 xl:grid-cols-2 3xl:grid-cols-4 gap-x-6 gap-y-3 sm:ml-auto text-sm num w-full sm:w-auto">
+        <div>
+          <dt class="text-mute text-xs sm:text-sm">Trabalhado</dt>
+          <dd class="mt-0.5 text-base sm:text-lg font-semibold">{{ fmtDur(r.worked) }}</dd>
+        </div>
+        <div>
+          <dt class="text-mute text-xs sm:text-sm">Jornada</dt>
+          <dd class="mt-0.5 text-base sm:text-lg font-semibold">{{ fmtDur(r.expected) }}</dd>
+        </div>
+        <div>
+          <dt class="text-mute text-xs sm:text-sm">Considerado</dt>
+          <dd class="mt-0.5 text-base sm:text-lg font-semibold">{{ r.status === 'complete' ? fmtDur(r.considered) : '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-mute text-xs sm:text-sm">Saldo</dt>
+          <dd class="mt-0.5 text-base sm:text-lg font-semibold">
+            @if (r.status === 'complete') {
+              <app-balance [value]="r.balance" />
+            } @else {
+              <span class="text-mute">aberto</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="mt-6 lg:mt-auto lg:pt-6">
       <app-day-ruler
-        class="mt-6"
         [periods]="r.periods"
         [predicted]="predicted()"
         [tolerance]="schedule().toleranceMin"
         [now]="isToday() ? clock.now() : null"
       />
-
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4 text-sm">
         <p class="text-body num">
           @if (predicted(); as p) {
@@ -117,157 +156,97 @@
           (click)="setGain(!gain())"
           class="inline-flex items-center gap-2.5 font-medium cursor-pointer"
         >
-          <span
-            class="relative h-5 w-9 rounded-full transition-colors"
-            [class]="gain() ? 'bg-accent' : 'bg-hairline-strong'"
-          >
-            <span
-              class="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform"
-              [class.translate-x-4]="gain()"
-            ></span>
+          <span class="relative h-5 w-9 rounded-full transition-colors" [class]="gain() ? 'bg-accent' : 'bg-hairline-strong'">
+            <span class="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform" [class.translate-x-4]="gain()"></span>
           </span>
           Ganhar minutos <span class="text-mute num">+{{ schedule().gainMin }}</span>
         </button>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Períodos -->
-    <section class="panel" aria-labelledby="periods-title">
-      <div class="flex items-center justify-between gap-3 px-5 md:px-6 pt-5">
-        <h2 id="periods-title" class="font-semibold">Períodos</h2>
-        <button class="btn btn-ghost h-8" (click)="addPeriod()" [disabled]="periods().length >= maxPeriods">
-          <app-icon name="plus" /> Período
-        </button>
-      </div>
-      <ol class="px-5 md:px-6 pt-2">
-        @for (p of periods(); track $index; let i = $index) {
-          <li class="grid grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)_2.25rem] sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_4.5rem_2.25rem] items-center gap-2 sm:gap-3 py-2.5 border-b border-hairline last:border-0">
-            <span class="text-sm font-medium text-body">{{ ordinal[i] }} <span class="hidden sm:inline">período</span></span>
-            <div>
-              <label class="sr-only" [for]="'in-' + i">Entrada do {{ ordinal[i] }} período</label>
-              <input
-                [id]="'in-' + i"
-                type="time"
-                class="field"
-                [value]="fmtClock(p.start)"
-                (change)="setTime(i, 'start', $any($event.target).value)"
-              />
-            </div>
-            <div>
-              <label class="sr-only" [for]="'out-' + i">Saída do {{ ordinal[i] }} período</label>
-              <input
-                [id]="'out-' + i"
-                type="time"
-                class="field"
-                [value]="fmtClock(p.end)"
-                (change)="setTime(i, 'end', $any($event.target).value)"
-              />
-            </div>
-            <span class="hidden sm:block text-right text-sm num" [class.text-mute]="p.start === null || p.end === null">
-              @if (p.start !== null && p.end !== null) {
-                {{ fmtDur(p.end >= p.start ? p.end - p.start : p.end + 1440 - p.start) }}
-              } @else if (p.start !== null) {
-                aberto
+  <!-- Períodos -->
+  <section class="panel flex flex-col lg:min-h-0" aria-labelledby="periods-title">
+    <div class="flex items-center justify-between gap-3 px-5 pt-4 shrink-0">
+      <h2 id="periods-title" class="font-semibold">Períodos</h2>
+      <button class="btn btn-ghost h-8" (click)="addPeriod()" [disabled]="periods().length >= maxPeriods">
+        <app-icon name="plus" /> Período
+      </button>
+    </div>
+    <ol class="px-5 pt-1 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+      @for (p of periods(); track $index; let i = $index) {
+        <li class="grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_2.25rem] items-center gap-x-2 gap-y-1 py-2 border-b border-hairline last:border-0">
+          <span class="text-sm font-medium text-body num" [title]="ordinal[i] + ' período'">{{ ordinal[i] }}</span>
+          <div>
+            <label class="sr-only" [for]="'in-' + i">Entrada do {{ ordinal[i] }} período</label>
+            <input [id]="'in-' + i" type="time" class="field" [value]="fmtClock(p.start)" (change)="setTime(i, 'start', $any($event.target).value)" />
+          </div>
+          <div>
+            <label class="sr-only" [for]="'out-' + i">Saída do {{ ordinal[i] }} período</label>
+            <input [id]="'out-' + i" type="time" class="field" [value]="fmtClock(p.end)" (change)="setTime(i, 'end', $any($event.target).value)" />
+          </div>
+          @if (i >= 2 || p.start !== null || p.end !== null) {
+            <button
+              class="btn btn-ghost btn-icon"
+              (click)="i >= 2 ? removePeriod(i) : clearPeriod(i)"
+              [attr.aria-label]="(i >= 2 ? 'Remover ' : 'Limpar ') + ordinal[i] + ' período'"
+              [title]="i >= 2 ? 'Remover período' : 'Limpar período'"
+            >
+              <app-icon [name]="i >= 2 ? 'trash' : 'x'" />
+            </button>
+          } @else {
+            <span></span>
+          }
+          @if (p.start !== null) {
+            <p class="col-start-2 col-span-2 text-xs text-mute num">
+              @if (p.end !== null) {
+                {{ fmtDur(p.end >= p.start ? p.end - p.start : p.end + 1440 - p.start) }}{{ crosses(p) ? ' · termina no dia seguinte' : '' }}
               } @else {
-                —
+                aberto desde {{ fmtClock(p.start) }}
               }
-            </span>
-            @if (i >= 2 || p.start !== null || p.end !== null) {
-              <button
-                class="btn btn-ghost btn-icon"
-                (click)="i >= 2 ? removePeriod(i) : clearPeriod(i)"
-                [attr.aria-label]="(i >= 2 ? 'Remover ' : 'Limpar ') + ordinal[i] + ' período'"
-                [title]="i >= 2 ? 'Remover período' : 'Limpar período'"
-              >
-                <app-icon [name]="i >= 2 ? 'trash' : 'x'" />
-              </button>
-            } @else {
-              <span></span>
-            }
-            @if (crosses(p)) {
-              <p class="col-span-full -mt-1 text-xs text-mute">Saída no dia seguinte (cruza a meia-noite).</p>
-            }
-          </li>
-        }
-      </ol>
-      <div class="p-5 md:p-6 pt-3">
-        @if (isToday()) {
+            </p>
+          }
+        </li>
+      }
+    </ol>
+    <div class="px-5 pb-5 pt-3 grid gap-3 shrink-0 border-t border-hairline">
+      <div>
+        <label class="label" for="day-note">Observação</label>
+        <input
+          id="day-note"
+          type="text"
+          class="field"
+          placeholder="Ex.: saí mais cedo para o médico"
+          [value]="r.note ?? ''"
+          (change)="setNote($any($event.target).value)"
+        />
+      </div>
+      @if (isToday()) {
+        <div class="hidden lg:block">
           <button class="btn btn-primary btn-lg w-full" (click)="punch()" [disabled]="!nextSlot()">
-            <app-icon name="timer" [size]="18" />
-            Bater ponto · <span class="num">{{ fmtClock(clock.now()) }}</span>
+            <app-icon name="timer" [size]="18" /> Bater ponto · <span class="num">{{ fmtClock(clock.now()) }}</span>
           </button>
           @if (nextSlot(); as s) {
             <p class="mt-2 text-center text-xs text-mute">
-              Registra a {{ s.field === 'start' ? 'entrada' : 'saída' }} do {{ ordinal[s.i] }} período com a hora atual.
+              Registra a {{ s.field === 'start' ? 'entrada' : 'saída' }} do {{ ordinal[s.i] }} período.
             </p>
           }
-        } @else {
-          <p class="text-sm text-mute">Editando um dia {{ current() < clock.today() ? 'passado' : 'futuro' }}. Os horários são salvos ao sair do campo.</p>
-        }
-      </div>
-    </section>
-  </div>
-
-  <aside class="grid gap-5 min-w-0">
-    <section class="panel p-5" aria-labelledby="week-title">
-      <div class="flex items-baseline justify-between">
-        <h2 id="week-title" class="font-semibold">Semana</h2>
-        <app-balance class="text-sm" [value]="weekBalance()" />
-      </div>
-      <ul class="mt-3 -mx-2">
-        @for (d of week(); track d.date) {
-          <li>
-            <a
-              [routerLink]="d.date === clock.today() ? '/dia' : ['/dia', d.date]"
-              class="grid grid-cols-[3.5rem_1fr_auto] items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface-2 transition-colors"
-              [class.bg-accent-soft]="d.date === current()"
-              [attr.aria-current]="d.date === current() ? 'date' : null"
-            >
-              <span class="font-medium" [class.text-mute]="d.expected === 0 && d.status === 'empty'">{{ shortDay(d.date) }}</span>
-              <span class="num text-body">
-                @if (d.kind !== 'work') {
-                  {{ kindLabel(d.kind) }}
-                } @else if (d.status === 'empty') {
-                  <span class="text-mute">—</span>
-                } @else {
-                  {{ fmtDur(d.worked) }}
-                }
-              </span>
-              @if (d.counted) {
-                <app-balance [value]="d.balance" />
-              } @else if (d.status === 'incomplete') {
-                <span class="text-xs text-warn font-medium">{{ d.date === clock.today() ? 'em curso' : 'incompleto' }}</span>
-              } @else {
-                <span></span>
-              }
-            </a>
-          </li>
-        }
-      </ul>
-    </section>
-
-    <section class="panel p-5 grid gap-4" aria-labelledby="kind-title">
-      <h2 id="kind-title" class="font-semibold">Tipo do dia</h2>
-      <div>
-        <label class="label" for="day-kind">Marcação</label>
-        <select id="day-kind" class="field" [value]="result().kind" (change)="setKind($any($event.target).value)">
-          @for (k of kinds; track k.value) {
-            <option [value]="k.value" [selected]="k.value === result().kind">{{ k.label }}</option>
-          }
-        </select>
-        <p class="mt-1.5 text-xs text-mute">Folga, feriado, férias e atestado têm jornada zero.</p>
-      </div>
-      <div>
-        <label class="label" for="day-note">Observação</label>
-        <textarea
-          id="day-note"
-          rows="2"
-          class="field"
-          placeholder="Ex.: saí mais cedo para o médico"
-          [value]="result().note ?? ''"
-          (change)="setNote($any($event.target).value)"
-        ></textarea>
-      </div>
-    </section>
-  </aside>
+        </div>
+      } @else {
+        <p class="text-xs text-mute">
+          Editando um dia {{ current() < clock.today() ? 'passado' : 'futuro' }}. Os horários são salvos ao sair do campo.
+        </p>
+      }
+    </div>
+  </section>
 </div>
+
+<!-- Mobile e tablet: bater ponto sempre à mão -->
+@if (isToday()) {
+  <div class="lg:hidden sticky bottom-0 -mx-4 md:-mx-6 -mb-4 px-4 md:px-6 py-3 bg-canvas/90 backdrop-blur border-t border-hairline">
+    <button class="btn btn-primary btn-lg w-full" (click)="punch()" [disabled]="!nextSlot()">
+      <app-icon name="timer" [size]="18" />
+      Bater {{ nextSlot()?.field === 'end' ? 'saída' : 'entrada' }} · <span class="num">{{ fmtClock(clock.now()) }}</span>
+    </button>
+  </div>
+}

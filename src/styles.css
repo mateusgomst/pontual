@@ -4,6 +4,12 @@
 
 /* Tema escuro: segue o sistema, salvo override em <html data-theme>. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Janelas baixas (notebook HD com barra do navegador): compacta espaçamentos. */
+@custom-variant short (@media (max-height: 760px));
+
+@theme {
+  --breakpoint-3xl: 120rem;
+}
 
 :root {
   --canvas: #fafafa;
@@ -84,7 +90,8 @@
     scrollbar-color: var(--hairline-strong) transparent;
   }
   body {
-    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
     background: var(--canvas);
   }
   ::selection {
@@ -244,6 +251,7 @@
     border: 1px solid var(--hairline);
   }
   .seg button {
+    justify-content: center;
     height: 1.875rem;
     padding: 0 0.75rem;
     border-radius: 6px;
@@ -256,7 +264,7 @@
     cursor: pointer;
   }
   .seg button[aria-pressed='true'] {
-    background: var(--surface);
+    background: color-mix(in srgb, var(--ink) 9%, var(--surface));
     color: var(--ink);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   }

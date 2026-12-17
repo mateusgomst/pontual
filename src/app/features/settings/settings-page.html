@@ -1,11 +1,11 @@
-<header class="mb-7">
-  <h1 class="text-2xl md:text-[28px] font-semibold leading-tight">Configurações</h1>
+<header class="shrink-0">
+  <h1 class="text-xl md:text-2xl 2xl:text-[28px] font-semibold leading-tight">Configurações</h1>
   <p class="mt-1 text-sm text-mute">Jornada, aparência e backup. Tudo fica salvo só neste navegador.</p>
 </header>
 
-<div class="grid gap-5 max-w-3xl">
+<div class="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_420px] items-start lg:flex-1 lg:min-h-0">
   <!-- Vigências -->
-  <section class="panel" aria-labelledby="sched-title">
+  <section class="panel lg:max-h-full lg:overflow-y-auto" aria-labelledby="sched-title">
     <div class="flex flex-wrap items-start gap-3 p-5 md:p-6 pb-4">
       <div class="flex-1 min-w-[14rem]">
         <h2 id="sched-title" class="font-semibold">Jornada</h2>
@@ -127,17 +127,14 @@
     </ul>
   </section>
 
+  <div class="grid gap-4">
   <!-- Aparência -->
-  <section class="panel p-5 md:p-6 flex flex-wrap items-center gap-4" aria-labelledby="theme-title">
-    <div class="flex-1 min-w-[12rem]">
+  <section class="panel p-5 md:p-6 grid gap-4" aria-labelledby="theme-title">
+    <div>
       <h2 id="theme-title" class="font-semibold">Aparência</h2>
       <p class="mt-1 text-sm text-body">Claro, escuro ou o mesmo do sistema.</p>
     </div>
-    <div class="seg" role="group" aria-label="Tema">
-      <button type="button" [attr.aria-pressed]="store.prefs().theme === 'light'" (click)="setTheme('light')"><app-icon name="sun" [size]="14" /> Claro</button>
-      <button type="button" [attr.aria-pressed]="store.prefs().theme === 'dark'" (click)="setTheme('dark')"><app-icon name="moon" [size]="14" /> Escuro</button>
-      <button type="button" [attr.aria-pressed]="store.prefs().theme === 'system'" (click)="setTheme('system')"><app-icon name="monitor" [size]="14" /> Sistema</button>
-    </div>
+    <app-theme-toggle mode="seg" [labels]="true" />
   </section>
 
   <!-- Backup -->
@@ -153,7 +150,7 @@
         <app-icon name="upload" /> Importar JSON
         <input #file type="file" accept="application/json,.json" class="sr-only" (change)="importData(file)" />
       </label>
-      <button class="btn btn-danger sm:ml-auto" (click)="askClear()"><app-icon name="trash" /> Apagar todos os dados</button>
+      <button class="btn btn-danger" (click)="askClear()"><app-icon name="trash" /> Apagar todos os dados</button>
     </div>
     @if (importMsg(); as m) {
       <p role="status" class="mt-3 flex items-center gap-2 text-sm font-medium" [class]="m.ok ? 'text-pos' : 'text-neg'">
@@ -162,6 +159,7 @@
     }
     <p class="mt-3 text-xs text-mute">Importar substitui todos os dados atuais pelos do arquivo.</p>
   </section>
+  </div>
 </div>
 
 <ng-template #confirm let-ref="dialogRef">

@@ -30,6 +30,7 @@ interface Week {
   selector: 'app-history-page',
   imports: [RouterLink, Icon, Balance],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-col gap-3 md:gap-4 h-full min-h-0' },
   templateUrl: './history-page.html',
 })
 export default class HistoryPage {

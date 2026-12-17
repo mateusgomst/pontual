@@ -2,7 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ClockService } from '../../core/clock.service';
-import { dailyExpected, predictExit } from '../../core/domain/calculator';
+import { DayResult, dailyExpected, predictExit } from '../../core/domain/calculator';
 import { DAY_KINDS, DayKind, Period } from '../../core/domain/models';
 import {
   addDays,
@@ -16,7 +16,7 @@ import {
 import { LedgerService } from '../../core/ledger.service';
 import { StoreService } from '../../core/storage/store.service';
 import { Balance } from '../../shared/balance';
-import { kindLabel, longDate, shortDay } from '../../shared/format';
+import { fullDate, kindLabel, longDate, weekdayShort } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { DayRuler } from './day-ruler';
 
@@ -27,7 +27,23 @@ const ORDINAL = ['1º', '2º', '3º', '4º', '5º', '6º'];
   selector: 'app-day-page',
   imports: [RouterLink, Icon, Balance, DayRuler],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-col gap-3 lg:gap-4 lg:h-full lg:min-h-0' },
   templateUrl: './day-page.html',
+  styles: `
+    .hero-num {
+      margin-top: 0.25rem;
+      font-size: clamp(3rem, min(13vh, 16vw), 8rem);
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 1023px) {
+      .hero-num {
+        font-size: clamp(3rem, 15vw, 6rem);
+      }
+    }
+  `,
 })
 export default class DayPage {
   private readonly store = inject(StoreService);
@@ -44,7 +60,7 @@ export default class DayPage {
   protected readonly maxPeriods = MAX_PERIODS;
   protected readonly fmtClock = formatClock;
   protected readonly fmtDur = formatDuration;
-  protected readonly shortDay = shortDay;
+  protected readonly weekdayShort = weekdayShort;
   protected readonly kindLabel = kindLabel;
 
   protected readonly current = computed(() => {
@@ -90,10 +106,6 @@ export default class DayPage {
     const from = startOfWeek(this.current());
     return this.ledger.range(from, addDays(from, 6));
   });
-
-  protected readonly weekBalance = computed(() =>
-    this.week().reduce((sum, d) => (d.counted ? sum + d.balance : sum), 0),
-  );
 
   protected readonly expectedLabel = computed(() => formatDuration(dailyExpected(this.schedule())));
 
@@ -152,6 +164,19 @@ export default class DayPage {
   protected goTo(date: string): void {
     if (!isIsoDate(date)) return;
     this.router.navigate(date === this.clock.today() ? ['/dia'] : ['/dia', date]);
+  }
+
+  protected dayNum(date: string): number {
+    return Number(date.slice(8));
+  }
+
+  protected weekLabel(d: DayResult): string {
+    const parts = [fullDate(d.date)];
+    if (d.kind !== 'work') parts.push(kindLabel(d.kind));
+    else if (d.status !== 'empty') parts.push(`${formatDuration(d.worked)} trabalhadas`);
+    if (d.counted) parts.push(`saldo ${formatDuration(d.balance, true)}`);
+    else if (d.status === 'incomplete') parts.push('incompleto');
+    return parts.join(', ');
   }
 
   protected crosses(p: Period): boolean {
