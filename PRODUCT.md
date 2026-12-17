@@ -56,5 +56,5 @@ Sem marca, logo ou depoimentos. A copy é em pt-BR.
 
 ## Accessibility & Inclusion
 
-O dono é daltônico. Saldo positivo ou negativo e qualquer estado nunca dependem só de cor: sempre
+Há usuários daltônicos. Saldo positivo ou negativo e qualquer estado nunca dependem só de cor: sempre
 há sinal, ícone ou texto. Contraste AA, uso por teclado e foco visível.

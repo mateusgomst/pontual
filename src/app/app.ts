@@ -34,7 +34,7 @@ interface NavItem {
     <header class="md:hidden flex items-center gap-2 h-14 shrink-0 px-4 border-b border-hairline bg-surface">
       <a routerLink="/dia" class="flex items-center gap-2 font-semibold tracking-tight mr-auto">
         <span class="grid place-items-center size-7 rounded-lg bg-ink text-canvas"><app-icon name="clock" [size]="15" /></span>
-        Ponto
+        Pontual
       </a>
       <a routerLink="/historico" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm" aria-label="Banco de horas">
         <span class="text-mute text-xs">Banco</span>
@@ -50,10 +50,10 @@ interface NavItem {
       <a
         routerLink="/dia"
         class="flex items-center justify-center xl:justify-start gap-2.5 xl:px-2.5 pb-5 xl:pb-6 font-semibold tracking-tight"
-        aria-label="Calculadora de Ponto"
+        aria-label="Pontual"
       >
         <span class="grid place-items-center size-8 xl:size-7 rounded-lg bg-ink text-canvas"><app-icon name="clock" [size]="15" /></span>
-        <span class="hidden xl:inline">Calculadora de Ponto</span>
+        <span class="hidden xl:inline">Pontual</span>
       </a>
       <nav aria-label="Principal" class="flex flex-col gap-0.5">
         @for (item of nav; track item.path) {

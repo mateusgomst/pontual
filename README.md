@@ -1,12 +1,16 @@
-# Calculadora de Ponto
+# Pontual
 
-Calcula a hora de saída e o saldo do dia com as mesmas regras da calculadora que o time já usa, e
-guarda o **histórico de cada dia** para conferir horas trabalhadas e banco de horas. Tudo fica no
-`localStorage` do navegador; não há servidor nem conta.
+Calculadora de ponto com histórico. Registre as batidas, veja a hora de saída e acompanhe o
+banco de horas dia a dia. Tudo fica no navegador: sem conta, sem servidor.
 
-## Stack
+## O que faz
 
-Angular 22 (standalone, zoneless, signals), Tailwind CSS v4, Angular CDK e Vitest.
+- **Hoje:** bate o ponto em um clique, prevê a hora de saída e mostra a régua do dia.
+- **Histórico:** calendário e lista por semana com horas trabalhadas, saldo de cada dia e banco de
+  horas acumulado.
+- **Calculadora:** conta rápida pela entrada ou pela saída e pelo tempo de almoço, sem salvar.
+- **Configurações:** jornada com vigência por data (44h, 42h, 40h…), tema claro ou escuro e
+  backup em JSON.
 
 ## Regras de cálculo
 
@@ -18,31 +22,44 @@ Angular 22 (standalone, zoneless, signals), Tailwind CSS v4, Angular CDK e Vites
 - **Banco de horas:** soma o saldo dos dias fechados. Dia sem batida ou com período aberto fica de
   fora. Folga, feriado, férias e atestado têm jornada zero.
 - Saída menor que a entrada conta como turno que cruza a meia-noite.
-- Diferença deliberada da calcponto: no modo Entrada/Saída, "ganhar minutos" com a saída informada
-  **adianta** a entrada calculada (lá ela atrasava e gerava saldo negativo).
 
 As regras estão em `src/app/core/domain/calculator.ts`, com testes em `calculator.spec.ts`.
 
-## Estrutura
+## Rodando localmente
 
-- `src/app/core/domain/`: modelos, tempo e cálculo (TypeScript puro).
-- `src/app/core/storage/`: store em `localStorage` (chave `calcponto:v1`), validação e backup.
-- `src/app/features/`: telas Hoje (`day`), Histórico (`history`), Calculadora (`calculator`) e
-  Configurações (`settings`).
-- `src/app/shared/`: ícones, saldo e formatação de datas.
-
-## Comandos
+Requer Node 24.
 
 ```bash
 npm install
 npm start          # http://localhost:4200
 npm test           # Vitest
-npm run build      # gera dist/calculadora-ponto/browser
+npm run build      # gera dist/pontual/browser (site estático)
 ```
 
-## Dados
+O build é um site estático: qualquer hospedagem de arquivos serve (GitHub Pages, Netlify, Vercel…).
 
-- JSON ilegível no `localStorage` não derruba o app: a cópia é guardada em `calcponto:corrupt:<ts>`
+## Stack
+
+Angular 22 (standalone, zoneless, signals), Tailwind CSS v4, Angular CDK e Vitest.
+
+- `src/app/core/domain/`: modelos, tempo e cálculo (TypeScript puro).
+- `src/app/core/storage/`: store em `localStorage` (chave `pontual:v1`), validação e backup.
+- `src/app/features/`: telas Hoje (`day`), Histórico (`history`), Calculadora (`calculator`) e
+  Configurações (`settings`).
+- `src/app/shared/`: ícones, saldo, tema e formatação de datas.
+
+## Dados e privacidade
+
+- Nada sai do navegador. Os dados ficam em texto claro no `localStorage`; em máquina
+  compartilhada, use "Apagar todos os dados" em Configurações.
+- JSON ilegível no `localStorage` não derruba o app: a cópia é guardada em `pontual:corrupt:<ts>`
   e um aviso aparece no topo.
 - Exportar e importar JSON fica em Configurações. Importar valida o arquivo antes de substituir.
-- Os dados ficam em texto claro no navegador. Em máquina compartilhada, use "Apagar todos os dados".
+
+## Contribuindo
+
+Issues e pull requests são bem-vindos. Leia o [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licença
+
+[MIT](LICENSE)

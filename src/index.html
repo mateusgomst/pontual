@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <title>Calculadora de Ponto</title>
+  <title>Pontual</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Registre suas batidas, veja a hora de saída e acompanhe o banco de horas.">
@@ -11,7 +11,7 @@
   <script>
     // Evita piscar o tema errado antes do Angular subir.
     try {
-      var t = (JSON.parse(localStorage.getItem('calcponto:v1') || '{}').prefs || {}).theme;
+      var t = (JSON.parse(localStorage.getItem('pontual:v1') || '{}').prefs || {}).theme;
       if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}

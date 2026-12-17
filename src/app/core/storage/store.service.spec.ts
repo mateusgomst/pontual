@@ -38,7 +38,7 @@ describe('StoreService', () => {
     localStorage.setItem(STORAGE_KEY, '{quebrado');
     const s = make();
     const key = s.recoveredFrom();
-    expect(key).toMatch(/^calcponto:corrupt:/);
+    expect(key).toMatch(/^pontual:corrupt:/);
     expect(localStorage.getItem(key!)).toBe('{quebrado');
     expect(s.days()).toEqual({});
   });

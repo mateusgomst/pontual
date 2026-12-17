@@ -40,7 +40,7 @@ export class StoreService {
       this.data.set(parseAppData(JSON.parse(raw)));
     } catch {
       // Nunca descarta dados do usuário: guarda a cópia ilegível antes de seguir vazio.
-      const backupKey = `calcponto:corrupt:${Date.now()}`;
+      const backupKey = `pontual:corrupt:${Date.now()}`;
       try {
         localStorage.setItem(backupKey, raw);
       } catch {

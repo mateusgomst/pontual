@@ -10,7 +10,7 @@ export interface AppData {
   prefs: { theme: ThemePref; gain: boolean };
 }
 
-export const STORAGE_KEY = 'calcponto:v1';
+export const STORAGE_KEY = 'pontual:v1';
 
 export function emptyData(): AppData {
   return {

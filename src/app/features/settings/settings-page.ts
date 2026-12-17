@@ -143,7 +143,7 @@ export default class SettingsPage {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `calculadora-ponto-${toIsoDate(new Date())}.json`;
+    a.download = `pontual-${toIsoDate(new Date())}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
