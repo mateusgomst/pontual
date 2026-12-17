@@ -131,6 +131,7 @@ export class StoreService {
   }
 }
 
+/** Dia sem nada a guardar. Um 3º período vazio, recém-adicionado, ainda conta como conteúdo. */
 function isBlank(d: DayRecord): boolean {
-  return d.kind === 'work' && !d.note && d.periods.every((p) => p.start === null && p.end === null);
+  return d.kind === 'work' && !d.note && d.periods.length <= 2 && d.periods.every((p) => p.start === null && p.end === null);
 }

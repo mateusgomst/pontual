@@ -34,6 +34,13 @@ describe('StoreService', () => {
     expect(persisted().days['2026-12-14']).toBeUndefined();
   });
 
+  it('um 3º período vazio, recém-adicionado, é mantido', () => {
+    const s = make();
+    const empty = { start: null, end: null };
+    s.setPeriods('2026-12-14', [empty, empty, empty]);
+    expect(s.day('2026-12-14')?.periods).toHaveLength(3);
+  });
+
   it('JSON corrompido não derruba o app e é guardado em outra chave', () => {
     localStorage.setItem(STORAGE_KEY, '{quebrado');
     const s = make();

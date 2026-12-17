@@ -116,10 +116,11 @@ interface NavItem {
           [routerLink]="item.path"
           routerLinkActive="!text-accent"
           ariaCurrentWhenActive="page"
-          class="flex flex-col items-center gap-1 py-2 text-[11px] font-medium text-mute"
+          [attr.aria-label]="item.short"
+          [title]="item.short"
+          class="flex h-16 items-center justify-center text-mute"
         >
-          <app-icon [name]="item.icon" [size]="20" />
-          {{ item.short }}
+          <app-icon [name]="item.icon" [size]="22" />
         </a>
       }
     </nav>

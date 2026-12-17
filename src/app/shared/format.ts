@@ -13,7 +13,8 @@ export const longDate = (iso: IsoDate) => cap(long.format(fromIsoDate(iso)));
 /** "17 de dezembro de 2026" */
 export const fullDate = (iso: IsoDate) => longYear.format(fromIsoDate(iso));
 /** "Dezembro de 2026" */
-export const monthLabel = (iso: IsoDate) => cap(month.format(fromIsoDate(iso)));
+/** "Dezembro 2026" */
+export const monthLabel = (iso: IsoDate) => cap(month.format(fromIsoDate(iso)).replace(' de ', ' '));
 /** "Qua" */
 export const weekdayShort = (iso: IsoDate) => cap(wd.format(fromIsoDate(iso)).replace('.', ''));
 /** "Qua 17" */

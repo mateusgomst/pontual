@@ -8,13 +8,15 @@
       Jornada {{ expectedLabel() }} · {{ schedule().weeklyMinutes / 60 }}h por semana · tolerância ±{{ schedule().toleranceMin }} min
     </p>
   </div>
+  <!-- Mobile: navegação de data numa linha inteira e tipo do dia logo abaixo, também inteiro. -->
   <div class="flex flex-wrap items-center gap-1.5">
+    <div class="flex w-full sm:w-auto items-center gap-1.5">
     <button class="btn btn-icon" (click)="go(-1)" aria-label="Dia anterior"><app-icon name="left" /></button>
     <label class="sr-only" for="day-date">Data</label>
     <input
       id="day-date"
       type="date"
-      class="field h-9 w-[9.5rem]"
+      class="field h-9 min-w-0 flex-1 sm:flex-none sm:w-[9.5rem]"
       [value]="current()"
       (change)="goTo($any($event.target).value)"
     />
@@ -22,8 +24,9 @@
     @if (!isToday()) {
       <button class="btn" (click)="goTo(clock.today())">Hoje</button>
     }
+    </div>
     <label class="sr-only" for="day-kind">Tipo do dia</label>
-    <select id="day-kind" class="field h-9 w-auto ml-auto lg:ml-1.5" (change)="setKind($any($event.target).value)">
+    <select id="day-kind" class="field h-9 w-full sm:w-auto sm:ml-auto lg:ml-1.5" (change)="setKind($any($event.target).value)">
       @for (k of kinds; track k.value) {
         <option [value]="k.value" [selected]="k.value === r.kind">{{ k.label }}</option>
       }
@@ -62,6 +65,9 @@
           } @else {
             <app-icon name="alert" [size]="12" class="text-warn" />
           }
+        } @else {
+          <!-- Sem batidas: marca a linha em vez de deixar um vazio de 16px -->
+          <app-icon name="dash" [size]="12" class="text-mute" />
         }
       </span>
     </a>
@@ -175,7 +181,7 @@
     </div>
     <ol class="px-5 pt-1 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
       @for (p of periods(); track $index; let i = $index) {
-        <li class="grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_2.25rem] items-center gap-x-2 gap-y-1 py-2 border-b border-hairline last:border-0">
+        <li class="grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_2.25rem] items-center gap-x-2 gap-y-1 py-2 border-b border-hairline last:border-0 last:pb-3">
           <span class="text-sm font-medium text-body num" [title]="ordinal[i] + ' período'">{{ ordinal[i] }}</span>
           <div>
             <label class="sr-only" [for]="'in-' + i">Entrada do {{ ordinal[i] }} período</label>
@@ -243,7 +249,7 @@
 
 <!-- Mobile e tablet: bater ponto sempre à mão -->
 @if (isToday()) {
-  <div class="lg:hidden sticky bottom-0 -mx-4 md:-mx-6 -mb-4 px-4 md:px-6 py-3 bg-canvas/90 backdrop-blur border-t border-hairline">
+  <div class="lg:hidden sticky -bottom-4 -mx-4 md:-mx-6 -mb-4 px-4 md:px-6 py-3 bg-canvas/90 backdrop-blur border-t border-hairline">
     <button class="btn btn-primary btn-lg w-full" (click)="punch()" [disabled]="!nextSlot()">
       <app-icon name="timer" [size]="18" />
       Bater {{ nextSlot()?.field === 'end' ? 'saída' : 'entrada' }} · <span class="num">{{ fmtClock(clock.now()) }}</span>
