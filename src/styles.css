@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
+@import '@angular/cdk/overlay-prebuilt.css';
 
 /* Tema escuro: segue o sistema, salvo override em <html data-theme>. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -219,9 +220,6 @@
   .field::-webkit-calendar-picker-indicator {
     opacity: 0.5;
     cursor: pointer;
-  }
-  [data-theme='dark'] .field::-webkit-calendar-picker-indicator {
-    filter: invert(1);
   }
   textarea.field {
     height: auto;

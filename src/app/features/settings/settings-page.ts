@@ -1,3 +1,179 @@
-import { Component } from '@angular/core';
-@Component({ selector: 'app-settings-page', template: '' })
-export default class SettingsPage {}
+import { Dialog } from '@angular/cdk/dialog';
+import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ClockService } from '../../core/clock.service';
+import { dailyExpected } from '../../core/domain/calculator';
+import { Schedule } from '../../core/domain/models';
+import { formatDuration, isIsoDate, toIsoDate } from '../../core/domain/time';
+import { ThemePref } from '../../core/storage/app-data';
+import { StoreService } from '../../core/storage/store.service';
+import { fullDate } from '../../shared/format';
+import { Icon } from '../../shared/icon';
+
+const PRESETS = [44, 42, 40];
+const WEEK = [
+  { d: 1, l: 'Seg' },
+  { d: 2, l: 'Ter' },
+  { d: 3, l: 'Qua' },
+  { d: 4, l: 'Qui' },
+  { d: 5, l: 'Sex' },
+  { d: 6, l: 'Sáb' },
+  { d: 0, l: 'Dom' },
+];
+
+interface Draft {
+  id: string | null;
+  validFrom: string;
+  weeklyHours: number;
+  workdays: number[];
+  toleranceMin: number;
+  gainMin: number;
+}
+
+@Component({
+  selector: 'app-settings-page',
+  imports: [Icon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './settings-page.html',
+})
+export default class SettingsPage {
+  protected readonly store = inject(StoreService);
+  private readonly dialog = inject(Dialog);
+  private readonly clock = inject(ClockService);
+  private readonly confirmTpl = viewChild.required<TemplateRef<unknown>>('confirm');
+
+  protected readonly presets = PRESETS;
+  protected readonly week = WEEK;
+  protected readonly fullDate = fullDate;
+  protected readonly fmtDur = formatDuration;
+
+  protected readonly schedules = computed(() => [...this.store.schedules()].reverse());
+  protected readonly activeId = computed(() => {
+    const today = this.clock.today();
+    return this.store.schedules().filter((s) => s.validFrom <= today).at(-1)?.id ?? this.store.schedules()[0].id;
+  });
+
+  protected readonly draft = signal<Draft | null>(null);
+  protected readonly draftError = signal<string | null>(null);
+  protected readonly draftDaily = computed(() => {
+    const d = this.draft();
+    return d && d.workdays.length ? formatDuration(Math.round((d.weeklyHours * 60) / d.workdays.length)) : '—';
+  });
+
+  protected readonly importMsg = signal<{ ok: boolean; text: string } | null>(null);
+  protected readonly dayCount = computed(() => Object.keys(this.store.days()).length);
+
+  protected daily(s: Schedule): string {
+    return formatDuration(dailyExpected(s));
+  }
+
+  protected workdaysLabel(s: Schedule): string {
+    return WEEK.filter((w) => s.workdays.includes(w.d))
+      .map((w) => w.l)
+      .join(', ');
+  }
+
+  protected newSchedule(): void {
+    const base = this.store.schedules().at(-1)!;
+    this.draft.set({
+      id: null,
+      validFrom: this.clock.today(),
+      weeklyHours: 42,
+      workdays: [...base.workdays],
+      toleranceMin: base.toleranceMin,
+      gainMin: base.gainMin,
+    });
+    this.draftError.set(null);
+  }
+
+  protected edit(s: Schedule): void {
+    this.draft.set({ ...s, id: s.id, weeklyHours: s.weeklyMinutes / 60, workdays: [...s.workdays] });
+    this.draftError.set(null);
+  }
+
+  protected patch(p: Partial<Draft>): void {
+    this.draft.update((d) => (d ? { ...d, ...p } : d));
+  }
+
+  protected toggleDay(day: number): void {
+    const d = this.draft();
+    if (!d) return;
+    const has = d.workdays.includes(day);
+    this.patch({ workdays: has ? d.workdays.filter((x) => x !== day) : [...d.workdays, day].sort() });
+  }
+
+  protected save(): void {
+    const d = this.draft();
+    if (!d) return;
+    const err = !isIsoDate(d.validFrom)
+      ? 'Informe a data de início.'
+      : !(d.weeklyHours > 0 && d.weeklyHours <= 80)
+        ? 'A carga semanal deve ficar entre 1 e 80 horas.'
+        : !d.workdays.length
+          ? 'Escolha ao menos um dia útil.'
+          : !(d.toleranceMin >= 0 && d.toleranceMin <= 60)
+            ? 'A tolerância deve ficar entre 0 e 60 minutos.'
+            : !(d.gainMin >= 0 && d.gainMin <= 120)
+              ? 'O ganho deve ficar entre 0 e 120 minutos.'
+              : this.store.schedules().some((s) => s.validFrom === d.validFrom && s.id !== d.id)
+                ? 'Já existe uma vigência começando nessa data. Edite-a em vez de criar outra.'
+                : null;
+    if (err) {
+      this.draftError.set(err);
+      return;
+    }
+    this.store.upsertSchedule({
+      id: d.id ?? crypto.randomUUID(),
+      validFrom: d.validFrom,
+      weeklyMinutes: Math.round(d.weeklyHours * 60),
+      workdays: d.workdays,
+      toleranceMin: Math.round(d.toleranceMin),
+      gainMin: Math.round(d.gainMin),
+    });
+    this.draft.set(null);
+  }
+
+  protected remove(s: Schedule): void {
+    this.store.removeSchedule(s.id);
+    if (this.draft()?.id === s.id) this.draft.set(null);
+  }
+
+  protected setTheme(t: ThemePref): void {
+    this.store.setTheme(t);
+  }
+
+  protected exportData(): void {
+    const blob = new Blob([this.store.exportJson()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `calculadora-ponto-${toIsoDate(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  protected async importData(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      this.store.importJson(await file.text());
+      this.importMsg.set({ ok: true, text: `Backup restaurado: ${this.dayCount()} dias.` });
+    } catch (e) {
+      this.importMsg.set({ ok: false, text: `Nada foi alterado. ${(e as Error).message}` });
+    }
+  }
+
+  protected askClear(): void {
+    const ref = this.dialog.open<boolean>(this.confirmTpl(), {
+      ariaLabelledBy: 'confirm-title',
+      panelClass: 'w-[min(420px,calc(100vw-2rem))]',
+      backdropClass: 'bg-black/40',
+    });
+    ref.closed.subscribe((ok) => {
+      if (ok) {
+        this.store.clearAll();
+        this.importMsg.set({ ok: true, text: 'Todos os dados foram apagados.' });
+      }
+    });
+  }
+}

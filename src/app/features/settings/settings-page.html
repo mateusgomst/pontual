@@ -1,0 +1,178 @@
+<header class="mb-7">
+  <h1 class="text-2xl md:text-[28px] font-semibold leading-tight">Configurações</h1>
+  <p class="mt-1 text-sm text-mute">Jornada, aparência e backup. Tudo fica salvo só neste navegador.</p>
+</header>
+
+<div class="grid gap-5 max-w-3xl">
+  <!-- Vigências -->
+  <section class="panel" aria-labelledby="sched-title">
+    <div class="flex flex-wrap items-start gap-3 p-5 md:p-6 pb-4">
+      <div class="flex-1 min-w-[14rem]">
+        <h2 id="sched-title" class="font-semibold">Jornada</h2>
+        <p class="mt-1 text-sm text-body">
+          Cada regra vale a partir de uma data. Mudar a carga (ex.: de 44h para 42h) não altera os dias anteriores.
+        </p>
+      </div>
+      <button class="btn" (click)="newSchedule()" [disabled]="draft() !== null"><app-icon name="plus" /> Nova vigência</button>
+    </div>
+
+    @if (draft(); as d) {
+      <form
+        class="mx-5 md:mx-6 mb-5 rounded-xl border border-hairline bg-surface-2 p-4 md:p-5 grid gap-4"
+        (submit)="$event.preventDefault(); save()"
+        aria-label="Editar vigência"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="sv-from">Vale a partir de</label>
+            <input id="sv-from" type="date" class="field" [value]="d.validFrom" (change)="patch({ validFrom: $any($event.target).value })" />
+          </div>
+          <div>
+            <label class="label" for="sv-hours">Carga semanal (horas)</label>
+            <div class="flex gap-2">
+              <input
+                id="sv-hours"
+                type="number"
+                min="1"
+                max="80"
+                step="0.5"
+                class="field w-24"
+                [value]="d.weeklyHours"
+                (input)="patch({ weeklyHours: +$any($event.target).value })"
+              />
+              <div class="seg" role="group" aria-label="Atalhos de carga semanal">
+                @for (h of presets; track h) {
+                  <button type="button" [attr.aria-pressed]="d.weeklyHours === h" (click)="patch({ weeklyHours: h })">{{ h }}h</button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        <fieldset>
+          <legend class="label">Dias úteis</legend>
+          <div class="flex flex-wrap gap-1.5">
+            @for (w of week; track w.d) {
+              <button
+                type="button"
+                class="btn h-8 px-3"
+                [class.btn-primary]="d.workdays.includes(w.d)"
+                [attr.aria-pressed]="d.workdays.includes(w.d)"
+                (click)="toggleDay(w.d)"
+              >
+                @if (d.workdays.includes(w.d)) {
+                  <app-icon name="check" [size]="13" />
+                }
+                {{ w.l }}
+              </button>
+            }
+          </div>
+        </fieldset>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label class="label" for="sv-tol">Tolerância (min)</label>
+            <input id="sv-tol" type="number" min="0" max="60" class="field" [value]="d.toleranceMin" (input)="patch({ toleranceMin: +$any($event.target).value })" />
+          </div>
+          <div>
+            <label class="label" for="sv-gain">Ganhar minutos (min)</label>
+            <input id="sv-gain" type="number" min="0" max="120" class="field" [value]="d.gainMin" (input)="patch({ gainMin: +$any($event.target).value })" />
+          </div>
+          <div>
+            <span class="label">Jornada diária</span>
+            <p class="h-10 flex items-center text-lg font-semibold num">{{ draftDaily() }}</p>
+          </div>
+        </div>
+        @if (draftError(); as err) {
+          <p role="alert" class="flex items-center gap-2 text-sm font-medium text-neg"><app-icon name="alert" /> {{ err }}</p>
+        }
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn btn-ghost" (click)="draft.set(null)">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar vigência</button>
+        </div>
+      </form>
+    }
+
+    <ul class="border-t border-hairline">
+      @for (s of schedules(); track s.id) {
+        <li class="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 md:px-6 py-4 border-b border-hairline last:border-0">
+          <div class="min-w-[10rem] flex-1">
+            <p class="font-medium num">
+              {{ s.weeklyMinutes / 60 }}h por semana
+              @if (s.id === activeId()) {
+                <span class="ml-1.5 inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent align-middle">
+                  <app-icon name="dot" [size]="8" /> Em vigor
+                </span>
+              }
+            </p>
+            <p class="mt-0.5 text-sm text-mute">
+              {{ s.validFrom <= '2000-01-01' ? 'Regra inicial' : 'A partir de ' + fullDate(s.validFrom) }} · {{ workdaysLabel(s) }}
+            </p>
+          </div>
+          <dl class="flex gap-6 text-sm num">
+            <div><dt class="text-mute">Por dia</dt><dd class="font-medium">{{ daily(s) }}</dd></div>
+            <div><dt class="text-mute">Tolerância</dt><dd class="font-medium">±{{ s.toleranceMin }} min</dd></div>
+            <div><dt class="text-mute">Ganho</dt><dd class="font-medium">+{{ s.gainMin }} min</dd></div>
+          </dl>
+          <div class="flex gap-1 ml-auto">
+            <button class="btn btn-ghost btn-icon" (click)="edit(s)" [attr.aria-label]="'Editar vigência de ' + s.weeklyMinutes / 60 + 'h'" title="Editar">
+              <app-icon name="pencil" />
+            </button>
+            @if (schedules().length > 1) {
+              <button class="btn btn-ghost btn-icon btn-danger" (click)="remove(s)" [attr.aria-label]="'Remover vigência de ' + s.weeklyMinutes / 60 + 'h'" title="Remover">
+                <app-icon name="trash" />
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Aparência -->
+  <section class="panel p-5 md:p-6 flex flex-wrap items-center gap-4" aria-labelledby="theme-title">
+    <div class="flex-1 min-w-[12rem]">
+      <h2 id="theme-title" class="font-semibold">Aparência</h2>
+      <p class="mt-1 text-sm text-body">Claro, escuro ou o mesmo do sistema.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Tema">
+      <button type="button" [attr.aria-pressed]="store.prefs().theme === 'light'" (click)="setTheme('light')"><app-icon name="sun" [size]="14" /> Claro</button>
+      <button type="button" [attr.aria-pressed]="store.prefs().theme === 'dark'" (click)="setTheme('dark')"><app-icon name="moon" [size]="14" /> Escuro</button>
+      <button type="button" [attr.aria-pressed]="store.prefs().theme === 'system'" (click)="setTheme('system')"><app-icon name="monitor" [size]="14" /> Sistema</button>
+    </div>
+  </section>
+
+  <!-- Backup -->
+  <section class="panel p-5 md:p-6" aria-labelledby="backup-title">
+    <h2 id="backup-title" class="font-semibold">Backup</h2>
+    <p class="mt-1 text-sm text-body">
+      Os dados ficam no localStorage deste navegador ({{ dayCount() }} {{ dayCount() === 1 ? 'dia salvo' : 'dias salvos' }}).
+      Exporte para guardar uma cópia ou levar para outro navegador.
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button class="btn" (click)="exportData()"><app-icon name="download" /> Exportar JSON</button>
+      <label class="btn">
+        <app-icon name="upload" /> Importar JSON
+        <input #file type="file" accept="application/json,.json" class="sr-only" (change)="importData(file)" />
+      </label>
+      <button class="btn btn-danger sm:ml-auto" (click)="askClear()"><app-icon name="trash" /> Apagar todos os dados</button>
+    </div>
+    @if (importMsg(); as m) {
+      <p role="status" class="mt-3 flex items-center gap-2 text-sm font-medium" [class]="m.ok ? 'text-pos' : 'text-neg'">
+        <app-icon [name]="m.ok ? 'check' : 'alert'" /> {{ m.text }}
+      </p>
+    }
+    <p class="mt-3 text-xs text-mute">Importar substitui todos os dados atuais pelos do arquivo.</p>
+  </section>
+</div>
+
+<ng-template #confirm let-ref="dialogRef">
+  <div class="panel p-6 shadow-panel" style="box-shadow: 0 24px 64px rgb(0 0 0 / 0.25)">
+    <h2 id="confirm-title" class="text-lg font-semibold">Apagar todos os dados?</h2>
+    <p class="mt-2 text-sm text-body">
+      Remove {{ dayCount() }} dias e todas as vigências deste navegador. Não dá para desfazer; exporte um backup antes se quiser guardar.
+    </p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button class="btn" (click)="ref.close(false)" cdkFocusInitial>Cancelar</button>
+      <button class="btn btn-primary !bg-neg !border-neg" (click)="ref.close(true)">Apagar tudo</button>
+    </div>
+  </div>
+</ng-template>
