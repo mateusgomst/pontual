@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ClockService } from '../../core/clock.service';
 import { DayResult, dailyExpected, predictExit } from '../../core/domain/calculator';
@@ -10,7 +10,6 @@ import {
   formatDuration,
   isIsoDate,
   nowMinutes,
-  parseHHmm,
   startOfWeek,
 } from '../../core/domain/time';
 import { LedgerService } from '../../core/ledger.service';
@@ -18,6 +17,8 @@ import { StoreService } from '../../core/storage/store.service';
 import { Balance } from '../../shared/balance';
 import { fullDate, kindLabel, longDate, weekdayShort } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { TimeInput } from '../../shared/time-input';
+import { Hourglass } from '../../shared/hourglass';
 import { DayRuler } from './day-ruler';
 
 const MAX_PERIODS = 6;
@@ -25,7 +26,7 @@ const ORDINAL = ['1º', '2º', '3º', '4º', '5º', '6º'];
 
 @Component({
   selector: 'app-day-page',
-  imports: [RouterLink, Icon, Balance, DayRuler],
+  imports: [RouterLink, Icon, Balance, DayRuler, TimeInput, Hourglass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-3 lg:gap-4 lg:h-full lg:min-h-0' },
   templateUrl: './day-page.html',
@@ -73,6 +74,8 @@ export default class DayPage {
   protected readonly result = computed(() => this.ledger.day(this.current()));
   protected readonly schedule = computed(() => this.result().schedule);
   protected readonly gain = computed(() => this.store.prefs().gain);
+  protected readonly notifyExit = computed(() => this.store.prefs().notifyExit);
+  protected readonly notifyMsg = signal<string | null>(null);
 
   /** Sempre mostra ao menos dois períodos (manhã e tarde). */
   protected readonly periods = computed<Period[]>(() => {
@@ -121,9 +124,9 @@ export default class DayPage {
     this.announcer.announce(`${what} registrada às ${formatClock(time)}`);
   }
 
-  protected setTime(i: number, field: keyof Period, value: string): void {
+  protected setTime(i: number, field: keyof Period, value: number | null): void {
     const list = this.periods().map((p) => ({ ...p }));
-    list[i][field] = parseHHmm(value);
+    list[i][field] = value;
     this.store.setPeriods(this.current(), list);
   }
 
@@ -155,6 +158,21 @@ export default class DayPage {
 
   protected setGain(on: boolean): void {
     this.store.setGain(on);
+  }
+
+  protected async setNotify(on: boolean): Promise<void> {
+    this.notifyMsg.set(null);
+    if (on) {
+      if (typeof Notification === 'undefined') {
+        this.notifyMsg.set('Este navegador não mostra notificações.');
+        return;
+      }
+      if ((await Notification.requestPermission()) !== 'granted') {
+        this.notifyMsg.set('Notificações bloqueadas. Libere nas permissões do site e tente de novo.');
+        return;
+      }
+    }
+    this.store.setPrefs({ notifyExit: on });
   }
 
   protected go(offset: number): void {

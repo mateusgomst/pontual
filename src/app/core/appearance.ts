@@ -68,6 +68,8 @@ export interface Prefs {
   accent: Accent;
   radius: Radius;
   reduceMotion: boolean;
+  /** Notificação do sistema 10 min antes e na hora da saída prevista. */
+  notifyExit: boolean;
   /** 0 = domingo, 1 = segunda. */
   weekStart: 0 | 1;
   /** Dias fixos de home office valem como palpite: bater ponto no dia o torna presencial. */
@@ -84,6 +86,7 @@ export const DEFAULT_PREFS: Prefs = {
   accent: 'azul',
   radius: 'reto',
   reduceMotion: false,
+  notifyExit: false,
   weekStart: 0,
   homeOffice: true,
   homeDays: [2, 3],
@@ -101,6 +104,7 @@ export function parsePrefs(raw: Record<string, unknown>): Prefs {
     accent: pick(raw['accent'], ACCENTS.map((a) => a.value), DEFAULT_PREFS.accent),
     radius: pick(raw['radius'], RADII.map((r) => r.value), DEFAULT_PREFS.radius),
     reduceMotion: raw['reduceMotion'] === true,
+    notifyExit: raw['notifyExit'] === true,
     weekStart: pick(raw['weekStart'], [0, 1] as const, DEFAULT_PREFS.weekStart),
     homeOffice: raw['homeOffice'] !== false,
     homeDays:
