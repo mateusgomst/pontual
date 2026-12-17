@@ -12,6 +12,34 @@ export function parseHHmm(value: string | null | undefined): number | null {
   return h * 60 + min;
 }
 
+/**
+ * Digitação curta: `"8"` → 480, `"830"` → 510, `"1738"` → 1058, `"8:5"` → 485.
+ * `undefined` para vazio, `null` para inválido.
+ */
+export function parseShortTime(raw: string): number | null | undefined {
+  const s = raw.trim();
+  if (!s) return undefined;
+  let h: string;
+  let m: string;
+  if (s.includes(':')) {
+    [h, m = ''] = s.split(':');
+    if (!/^\d{1,2}$/.test(h) || !/^\d{0,2}$/.test(m)) return null;
+  } else {
+    if (!/^\d{1,4}$/.test(s)) return null;
+    const cut = s.length <= 2 ? s.length : s.length - 2;
+    [h, m] = [s.slice(0, cut), s.slice(cut)];
+  }
+  return parseHHmm(`${h}:${m.padStart(2, '0')}`);
+}
+
+/** Máscara HH:MM enquanto digita: `"8"` → `"08"`, `"173"` → `"17:3"`. */
+export function maskTime(raw: string): string {
+  let d = raw.replace(/\D/g, '');
+  if (d && Number(d[0]) > 2) d = '0' + d;
+  d = d.slice(0, 4);
+  return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d;
+}
+
 /** Horário de relógio: 1058 → `"17:38"`. Passa da meia-noite com módulo. */
 export function formatClock(minutes: number | null): string {
   if (minutes === null) return '';

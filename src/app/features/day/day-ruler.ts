@@ -14,26 +14,35 @@ interface Bar {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block', role: 'img', '[attr.aria-label]': 'summary()' },
   template: `
+    @if (nowPos() !== null) {
+      <div class="relative h-6">
+        <span
+          class="absolute top-0 -translate-x-1/2 rounded-full border border-hairline-strong bg-surface px-2 py-px text-[11px] font-medium text-ink num shadow-sm"
+          [style.left.%]="nowPos()"
+          >agora {{ nowLabel() }}</span
+        >
+      </div>
+    }
     <div class="relative h-9">
       <div class="absolute inset-x-0 top-1/2 h-px bg-hairline-strong"></div>
-      @for (b of bars(); track $index) {
-        <div
-          class="absolute top-1/2 -translate-y-1/2 h-3 rounded-[3px]"
-          [class]="b.open ? 'border border-dashed border-ink/60 bg-transparent' : 'bg-ink'"
-          [style.left.%]="b.left"
-          [style.width.%]="b.width"
-        ></div>
-      }
       @if (band(); as t) {
         <div
-          class="absolute top-1/2 -translate-y-1/2 h-5 rounded-[3px] bg-pos/15 border border-pos/40 tolerance"
+          class="absolute top-1/2 -translate-y-1/2 h-6 bg-pos/10 border border-pos/35"
           [style.left.%]="t.left"
           [style.width.%]="t.width"
         ></div>
       }
+      @for (b of bars(); track $index) {
+        <div
+          class="absolute top-1/2 -translate-y-1/2 h-3"
+          [class]="b.open ? 'bg-accent-soft border border-accent/40' : 'bg-ink'"
+          [style.left.%]="b.left"
+          [style.width.%]="b.width"
+        ></div>
+      }
       @if (nowPos() !== null) {
-        <div class="absolute inset-y-0 w-0.5 rounded bg-accent" [style.left.%]="nowPos()">
-          <span class="absolute -top-0.5 left-1.5 text-[10px] font-semibold text-accent">agora</span>
+        <div class="absolute inset-y-0 w-px -translate-x-1/2 bg-ink" [style.left.%]="nowPos()">
+          <span class="absolute -top-1 left-1/2 -translate-x-1/2 size-2 rounded-full bg-ink ring-2 ring-surface"></span>
         </div>
       }
     </div>
@@ -41,16 +50,10 @@ interface Bar {
       @for (h of ticks(); track h.min) {
         <span class="absolute -translate-x-1/2" [style.left.%]="h.pos">{{ h.label }}</span>
       }
+      @for (l of bandLabels(); track l.min) {
+        <span class="absolute -translate-x-1/2 font-medium text-pos" [style.left.%]="l.pos">{{ l.label }}</span>
+      }
     </div>
-  `,
-  styles: `
-    .tolerance {
-      background-image: repeating-linear-gradient(
-        135deg,
-        transparent 0 4px,
-        color-mix(in srgb, var(--pos) 25%, transparent) 4px 5px
-      );
-    }
   `,
 })
 export class DayRuler {
@@ -119,6 +122,18 @@ export class DayRuler {
     return { left, width: this.pos(pred + 2 * this.tolerance()) - left };
   });
 
+  /** Início e fim da tolerância escritos sob a faixa (o fim só se houver espaço). */
+  protected readonly bandLabels = computed(() => {
+    const pred = this.predicted();
+    if (pred === null) return [];
+    const end = pred + 2 * this.tolerance();
+    const out = [{ min: pred, pos: this.pos(pred), label: formatClock(pred) }];
+    if (this.pos(end) - this.pos(pred) >= 9) out.push({ min: end, pos: this.pos(end), label: formatClock(end) });
+    return out;
+  });
+
+  protected readonly nowLabel = computed(() => formatClock(this.now()));
+
   protected readonly nowPos = computed(() => {
     const now = this.now();
     return now === null ? null : this.pos(now);
@@ -130,7 +145,8 @@ export class DayRuler {
     const out: { min: number; pos: number; label: string }[] = [];
     for (let m = Math.ceil(lo / step) * step; m <= hi; m += step) {
       const pos = this.pos(m);
-      if (pos > 3 && pos < 97) out.push({ min: m, pos, label: formatClock(m).slice(0, 2) + 'h' });
+      const clash = this.bandLabels().some((l) => Math.abs(l.pos - pos) < 7);
+      if (pos > 3 && pos < 97 && !clash) out.push({ min: m, pos, label: formatClock(m).slice(0, 2) + 'h' });
     }
     return out;
   });
