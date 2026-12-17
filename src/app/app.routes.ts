@@ -19,5 +19,10 @@ export const routes: Routes = [
     title: 'Configurações · Pontual',
     loadComponent: () => import('./features/settings/settings-page'),
   },
+  {
+    path: 'lei',
+    title: 'O que diz a lei · Pontual',
+    loadComponent: () => import('./features/law/law-page'),
+  },
   { path: '**', redirectTo: 'dia' },
 ];

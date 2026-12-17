@@ -27,6 +27,9 @@
     <p class="text-xs sm:text-sm text-mute">Banco de horas</p>
     <app-balance class="mt-1 text-lg sm:text-xl md:text-2xl 2xl:text-3xl tracking-tight" [value]="bank().balance" [iconSize]="18" />
     <p class="mt-0.5 text-xs text-mute num hidden sm:block">{{ bank().countedDays }} dias fechados no total</p>
+    <a routerLink="/lei" class="mt-1 inline-flex items-center gap-1 text-xs text-mute hover:text-accent underline-offset-4 hover:underline">
+      <app-icon name="book" [size]="12" /> O que diz a lei
+    </a>
   </div>
   <div class="p-3 sm:p-4 2xl:p-5 border-b lg:border-b-0 lg:border-r border-hairline">
     <p class="text-xs sm:text-sm text-mute">Saldo do mês</p>
