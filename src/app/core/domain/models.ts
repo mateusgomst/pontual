@@ -1,0 +1,45 @@
+/** Data local no formato `YYYY-MM-DD`. */
+export type IsoDate = string;
+
+export type DayKind = 'work' | 'off' | 'holiday' | 'vacation' | 'sick';
+
+export const DAY_KINDS: readonly { value: DayKind; label: string }[] = [
+  { value: 'work', label: 'Dia de trabalho' },
+  { value: 'off', label: 'Folga' },
+  { value: 'holiday', label: 'Feriado' },
+  { value: 'vacation', label: 'Férias' },
+  { value: 'sick', label: 'Atestado' },
+];
+
+/** Um período de trabalho. Horários em minutos desde 00:00. */
+export interface Period {
+  start: number | null;
+  end: number | null;
+}
+
+export interface DayRecord {
+  date: IsoDate;
+  periods: Period[];
+  kind: DayKind;
+  note?: string;
+}
+
+/** Regra de jornada válida a partir de `validFrom` até a próxima vigência. */
+export interface Schedule {
+  id: string;
+  validFrom: IsoDate;
+  weeklyMinutes: number;
+  /** Dias úteis: 0 = domingo … 6 = sábado. */
+  workdays: number[];
+  toleranceMin: number;
+  gainMin: number;
+}
+
+export const DEFAULT_SCHEDULE: Schedule = {
+  id: 'default',
+  validFrom: '2000-01-01',
+  weeklyMinutes: 44 * 60,
+  workdays: [1, 2, 3, 4, 5],
+  toleranceMin: 10,
+  gainMin: 21,
+};
