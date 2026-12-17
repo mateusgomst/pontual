@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 import { DayKind, DayRecord, IsoDate, Period, Schedule } from '../domain/models';
+import { DEFAULT_PREFS, Prefs } from '../appearance';
 import { AppData, STORAGE_KEY, ThemePref, emptyData, parseAppData } from './app-data';
 
 /** Estado único do app, persistido no localStorage a cada mudança. */
@@ -92,6 +93,18 @@ export class StoreService {
 
   setTheme(theme: ThemePref): void {
     this.data.update((d) => ({ ...d, prefs: { ...d.prefs, theme } }));
+  }
+
+  setPrefs(patch: Partial<Prefs>): void {
+    this.data.update((d) => ({ ...d, prefs: { ...d.prefs, ...patch } }));
+  }
+
+  /** Volta a aparência ao padrão, mantendo o tema e o "ganhar minutos". */
+  resetAppearance(): void {
+    this.data.update((d) => ({
+      ...d,
+      prefs: { ...DEFAULT_PREFS, theme: d.prefs.theme, gain: d.prefs.gain },
+    }));
   }
 
   setGain(gain: boolean): void {

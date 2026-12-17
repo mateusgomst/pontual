@@ -72,9 +72,9 @@ export function weekday(iso: IsoDate): number {
   return fromIsoDate(iso).getDay();
 }
 
-/** Segunda-feira da semana de `iso`. */
-export function startOfWeek(iso: IsoDate): IsoDate {
-  return addDays(iso, -((weekday(iso) + 6) % 7));
+/** Primeiro dia da semana de `iso` (`weekStart`: 1 = segunda, 0 = domingo). */
+export function startOfWeek(iso: IsoDate, weekStart = 1): IsoDate {
+  return addDays(iso, -((weekday(iso) - weekStart + 7) % 7));
 }
 
 export function startOfMonth(iso: IsoDate): IsoDate {

@@ -33,10 +33,10 @@ interface NavItem {
     <!-- Mobile: barra superior -->
     <header class="md:hidden flex items-center gap-2 h-14 shrink-0 px-4 border-b border-hairline bg-surface">
       <a routerLink="/dia" class="flex items-center gap-2 font-semibold tracking-tight mr-auto">
-        <span class="grid place-items-center size-7 rounded-lg bg-ink text-canvas"><app-icon name="clock" [size]="15" /></span>
+        <span class="grid place-items-center size-7 rounded-[var(--r-ctl)] bg-ink text-canvas"><app-icon name="clock" [size]="15" /></span>
         Pontual
       </a>
-      <a routerLink="/historico" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm" aria-label="Banco de horas">
+      <a routerLink="/historico" class="flex items-center gap-1.5 rounded-[var(--r-ctl)] px-2 py-1 text-sm" aria-label="Banco de horas">
         <span class="text-mute text-xs">Banco</span>
         <app-balance [value]="ledger.bank().balance" [iconSize]="13" />
       </a>
@@ -52,7 +52,7 @@ interface NavItem {
         class="flex items-center justify-center xl:justify-start gap-2.5 xl:px-2.5 pb-5 xl:pb-6 font-semibold tracking-tight"
         aria-label="Pontual"
       >
-        <span class="grid place-items-center size-8 xl:size-7 rounded-lg bg-ink text-canvas"><app-icon name="clock" [size]="15" /></span>
+        <span class="grid place-items-center size-8 xl:size-7 rounded-[var(--r-ctl)] bg-ink text-canvas"><app-icon name="clock" [size]="15" /></span>
         <span class="hidden xl:inline">Pontual</span>
       </a>
       <nav aria-label="Principal" class="flex flex-col gap-0.5">
@@ -62,7 +62,7 @@ interface NavItem {
             routerLinkActive="!bg-surface-2 !text-ink"
             ariaCurrentWhenActive="page"
             [title]="item.label"
-            class="flex items-center justify-center xl:justify-start gap-2.5 h-10 xl:h-9 xl:px-2.5 rounded-lg text-sm font-medium text-body hover:bg-surface-2 hover:text-ink transition-colors"
+            class="flex items-center justify-center xl:justify-start gap-2.5 h-10 xl:h-9 xl:px-2.5 rounded-[var(--r-ctl)] text-sm font-medium text-body hover:bg-surface-2 hover:text-ink transition-colors"
           >
             <app-icon [name]="item.icon" [size]="18" />
             <span class="sr-only xl:not-sr-only">{{ item.label }}</span>
@@ -73,7 +73,7 @@ interface NavItem {
       <div class="mt-auto flex flex-col gap-3 pt-4">
         <a
           routerLink="/historico"
-          class="hidden xl:block rounded-xl border border-hairline p-3.5 hover:border-hairline-strong transition-colors"
+          class="hidden xl:block rounded-[var(--r-panel)] border border-hairline p-3.5 hover:border-hairline-strong transition-colors"
         >
           <span class="block text-xs font-medium text-mute">Banco de horas</span>
           <app-balance class="mt-1 text-xl tracking-tight" [value]="ledger.bank().balance" [iconSize]="16" />

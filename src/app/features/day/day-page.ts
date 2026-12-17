@@ -103,7 +103,7 @@ export default class DayPage {
   });
 
   protected readonly week = computed(() => {
-    const from = startOfWeek(this.current());
+    const from = startOfWeek(this.current(), this.store.prefs().weekStart);
     return this.ledger.range(from, addDays(from, 6));
   });
 

@@ -21,9 +21,12 @@
   --hairline: #ebebeb;
   --hairline-strong: #d4d4d4;
   --accent: #5b5bd6;
-  --accent-hover: #4a4ac4;
-  --accent-soft: #eeeefc;
+  --accent-hover: color-mix(in srgb, var(--accent) 85%, #000);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --on-accent: #ffffff;
+  --app-font: 'Inter Variable';
+  --r-ctl: 8px;
+  --r-panel: 12px;
   --pos: #15803d;
   --pos-soft: #e8f5ec;
   --neg: #b91c1c;
@@ -43,9 +46,9 @@
   --mute: #8b8b91;
   --hairline: #26262a;
   --hairline-strong: #36363b;
-  --accent: #7c7ff0;
-  --accent-hover: #9396f5;
-  --accent-soft: #23234a;
+  --accent: #8b8ef2;
+  --accent-hover: color-mix(in srgb, var(--accent) 85%, #fff);
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --on-accent: #0b0b0c;
   --pos: #4ade80;
   --pos-soft: #12301d;
@@ -58,7 +61,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--app-font), ui-sans-serif, system-ui, sans-serif;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -122,6 +125,12 @@
       transition-duration: 0.01ms !important;
     }
   }
+  [data-reduce-motion] *,
+  [data-reduce-motion] *::before,
+  [data-reduce-motion] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @layer components {
@@ -132,7 +141,7 @@
   .panel {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 12px;
+    border-radius: var(--r-panel);
   }
 
   .btn {
@@ -142,7 +151,7 @@
     gap: 0.5rem;
     height: 2.25rem;
     padding: 0 0.875rem;
-    border-radius: 8px;
+    border-radius: var(--r-ctl);
     font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
@@ -195,7 +204,7 @@
     height: 3rem;
     padding: 0 1.25rem;
     font-size: 1rem;
-    border-radius: 10px;
+    border-radius: calc(var(--r-ctl) + 2px);
   }
 
   .field {
@@ -203,7 +212,7 @@
     width: 100%;
     height: 2.5rem;
     padding: 0 0.75rem;
-    border-radius: 8px;
+    border-radius: var(--r-ctl);
     border: 1px solid var(--hairline-strong);
     background: var(--surface);
     color: var(--ink);
@@ -246,7 +255,7 @@
     display: inline-flex;
     padding: 2px;
     gap: 2px;
-    border-radius: 8px;
+    border-radius: var(--r-ctl);
     background: var(--surface-2);
     border: 1px solid var(--hairline);
   }
@@ -254,7 +263,7 @@
     justify-content: center;
     height: 1.875rem;
     padding: 0 0.75rem;
-    border-radius: 6px;
+    border-radius: max(2px, calc(var(--r-ctl) - 2px));
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--body);

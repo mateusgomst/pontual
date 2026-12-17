@@ -1,10 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ACCENTS, FONTS, FONT_SIZES, Prefs, RADII, WEEK_STARTS } from '../../core/appearance';
 import { ClockService } from '../../core/clock.service';
 import { dailyExpected } from '../../core/domain/calculator';
 import { Schedule } from '../../core/domain/models';
 import { formatDuration, isIsoDate, toIsoDate } from '../../core/domain/time';
 import { StoreService } from '../../core/storage/store.service';
+import { ThemeService } from '../../core/theme.service';
 import { fullDate } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ThemeToggle } from '../../shared/theme-toggle';
@@ -47,6 +49,15 @@ export default class SettingsPage {
   protected readonly fullDate = fullDate;
   protected readonly fmtDur = formatDuration;
 
+  protected readonly fonts = FONTS;
+  protected readonly fontSizes = FONT_SIZES;
+  protected readonly accents = ACCENTS;
+  protected readonly radii = RADII;
+  protected readonly weekStarts = WEEK_STARTS;
+  protected readonly prefs = this.store.prefs;
+  private readonly theme = inject(ThemeService);
+  protected readonly dark = computed(() => this.theme.resolved() === 'dark');
+
   protected readonly schedules = computed(() => [...this.store.schedules()].reverse());
   protected readonly activeId = computed(() => {
     const today = this.clock.today();
@@ -62,6 +73,32 @@ export default class SettingsPage {
 
   protected readonly importMsg = signal<{ ok: boolean; text: string } | null>(null);
   protected readonly dayCount = computed(() => Object.keys(this.store.days()).length);
+
+  constructor() {
+    this.loadFontPreviews();
+  }
+
+  protected setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): void {
+    this.store.setPrefs({ [key]: value } as Partial<Prefs>);
+  }
+
+  /**
+   * Prévia de cada fonte no próprio nome: uma requisição ao Google Fonts só com as letras
+   * dos nomes (parâmetro `text`), alguns KB. A fonte completa só baixa quando escolhida.
+   */
+  private loadFontPreviews(): void {
+    const doc = inject(DOCUMENT);
+    if (doc.getElementById('pontual-font-previews')) return;
+    const families = FONTS.slice(1)
+      .map((f) => `family=${f.replace(/ /g, '+')}:wght@500`)
+      .join('&');
+    const text = encodeURIComponent([...new Set(FONTS.join('') + '0123456789:')].join(''));
+    const link = doc.createElement('link');
+    link.id = 'pontual-font-previews';
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?${families}&text=${text}&display=swap`;
+    doc.head.appendChild(link);
+  }
 
   protected daily(s: Schedule): string {
     return formatDuration(dailyExpected(s));

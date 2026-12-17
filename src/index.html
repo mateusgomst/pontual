@@ -11,9 +11,11 @@
   <script>
     // Evita piscar o tema errado antes do Angular subir.
     try {
-      var t = (JSON.parse(localStorage.getItem('pontual:v1') || '{}').prefs || {}).theme;
+      var p = JSON.parse(localStorage.getItem('pontual:v1') || '{}').prefs || {};
+      var t = p.theme;
       if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
+      if (typeof p.fontSize === 'number') document.documentElement.style.fontSize = p.fontSize + 'px';
     } catch (e) {}
   </script>
 </head>

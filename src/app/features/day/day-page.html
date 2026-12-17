@@ -38,7 +38,7 @@
       [routerLink]="d.date === clock.today() ? '/dia' : ['/dia', d.date]"
       [attr.aria-current]="d.date === current() ? 'date' : null"
       [attr.aria-label]="weekLabel(d)"
-      class="flex flex-col items-center md:items-start gap-0.5 rounded-lg border px-1 py-1.5 md:px-3 md:py-2 transition-colors"
+      class="flex flex-col items-center md:items-start gap-0.5 rounded-[var(--r-ctl)] border px-1 py-1.5 md:px-3 md:py-2 transition-colors"
       [class]="d.date === current() ? 'border-accent bg-accent-soft' : 'border-hairline bg-surface hover:border-hairline-strong'"
     >
       <span

@@ -61,7 +61,7 @@
     [attr.aria-label]="'Calendário de ' + monthTitle()"
   >
     <div class="grid grid-cols-7 border-b border-hairline shrink-0" aria-hidden="true">
-      @for (w of weekdays; track w) {
+      @for (w of weekdays(); track w) {
         <div class="px-2 md:px-3 py-2 text-xs font-medium text-mute">{{ w }}</div>
       }
     </div>

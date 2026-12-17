@@ -1,13 +1,14 @@
 import { DAY_KINDS, DEFAULT_SCHEDULE, DayRecord, IsoDate, Period, Schedule } from '../domain/models';
 import { isIsoDate } from '../domain/time';
+import { DEFAULT_PREFS, Prefs, parsePrefs } from '../appearance';
 
-export type ThemePref = 'system' | 'light' | 'dark';
+export type { ThemePref } from '../appearance';
 
 export interface AppData {
   version: 1;
   days: Record<IsoDate, DayRecord>;
   schedules: Schedule[];
-  prefs: { theme: ThemePref; gain: boolean };
+  prefs: Prefs;
 }
 
 export const STORAGE_KEY = 'pontual:v1';
@@ -17,7 +18,7 @@ export function emptyData(): AppData {
     version: 1,
     days: {},
     schedules: [{ ...DEFAULT_SCHEDULE }],
-    prefs: { theme: 'system', gain: false },
+    prefs: { ...DEFAULT_PREFS },
   };
 }
 
@@ -70,15 +71,10 @@ export function parseAppData(raw: unknown): AppData {
   if (!Array.isArray(schedules) || !schedules.length || !schedules.every(isSchedule)) {
     throw new Error('Campo "schedules" inválido.');
   }
-  const prefs = isObj(raw['prefs']) ? raw['prefs'] : {};
-  const theme = prefs['theme'];
   return {
     version: 1,
     days: days as Record<IsoDate, DayRecord>,
     schedules: schedules as Schedule[],
-    prefs: {
-      theme: theme === 'light' || theme === 'dark' ? theme : 'system',
-      gain: prefs['gain'] === true,
-    },
+    prefs: parsePrefs(isObj(raw['prefs']) ? raw['prefs'] : {}),
   };
 }

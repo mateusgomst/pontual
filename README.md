@@ -9,8 +9,9 @@ banco de horas dia a dia. Tudo fica no navegador: sem conta, sem servidor.
 - **Histórico:** calendário e lista por semana com horas trabalhadas, saldo de cada dia e banco de
   horas acumulado.
 - **Calculadora:** conta rápida pela entrada ou pela saída e pelo tempo de almoço, sem salvar.
-- **Configurações:** jornada com vigência por data (44h, 42h, 40h…), tema claro ou escuro e
-  backup em JSON.
+- **Configurações:** jornada com vigência por data (44h, 42h, 40h…), backup em JSON e
+  aparência: tema, cor de destaque, fonte (20 do Google Fonts), tamanho do texto, cantos, início
+  da semana e redução de animações.
 
 ## Regras de cálculo
 
@@ -50,7 +51,8 @@ Angular 22 (standalone, zoneless, signals), Tailwind CSS v4, Angular CDK e Vites
 
 ## Dados e privacidade
 
-- Nada sai do navegador. Os dados ficam em texto claro no `localStorage`; em máquina
+- Nada sai do navegador. A única requisição externa é o Google Fonts, só ao abrir Configurações
+  ou ao escolher uma fonte diferente da Inter. Os dados ficam em texto claro no `localStorage`; em máquina
   compartilhada, use "Apagar todos os dados" em Configurações.
 - JSON ilegível no `localStorage` não derruba o app: a cópia é guardada em `pontual:corrupt:<ts>`
   e um aviso aparece no topo.

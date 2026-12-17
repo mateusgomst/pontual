@@ -14,6 +14,7 @@ import {
   startOfWeek,
 } from '../../core/domain/time';
 import { LedgerService } from '../../core/ledger.service';
+import { StoreService } from '../../core/storage/store.service';
 import { Balance } from '../../shared/balance';
 import { fullDate, kindLabel, monthLabel, shortDay } from '../../shared/format';
 import { Icon } from '../../shared/icon';
@@ -35,6 +36,7 @@ interface Week {
 })
 export default class HistoryPage {
   private readonly ledger = inject(LedgerService);
+  private readonly store = inject(StoreService);
   private readonly router = inject(Router);
   protected readonly clock = inject(ClockService);
 
@@ -46,7 +48,11 @@ export default class HistoryPage {
   protected readonly kindLabel = kindLabel;
   protected readonly shortDay = shortDay;
   protected readonly fullDate = fullDate;
-  protected readonly weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  private readonly weekStart = computed(() => this.store.prefs().weekStart);
+  protected readonly weekdays = computed(() => {
+    const names = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    return [...names.slice(this.weekStart()), ...names.slice(0, this.weekStart())];
+  });
 
   protected readonly view = computed(() => (this.ver() === 'lista' ? 'list' : 'calendar'));
 
@@ -66,9 +72,9 @@ export default class HistoryPage {
 
   /** Grade do calendário: semanas completas de segunda a domingo. */
   protected readonly grid = computed(() => {
-    const from = startOfWeek(this.month());
+    const from = startOfWeek(this.month(), this.weekStart());
     const last = endOfMonth(this.month());
-    const to = addDays(startOfWeek(last), 6);
+    const to = addDays(startOfWeek(last, this.weekStart()), 6);
     const days = this.ledger.range(from, to);
     const weeks: DayResult[][] = [];
     for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
@@ -83,7 +89,7 @@ export default class HistoryPage {
     );
     const map = new Map<string, DayResult[]>();
     for (const d of visible) {
-      const key = startOfWeek(d.date);
+      const key = startOfWeek(d.date, this.weekStart());
       map.set(key, [...(map.get(key) ?? []), d]);
     }
     return [...map.entries()]
