@@ -3,7 +3,7 @@
 <!-- Cabeçalho: dia, navegação e tipo do dia -->
 <header class="flex flex-col lg:flex-row lg:items-end gap-x-6 gap-y-3 shrink-0">
   <div class="min-w-0 flex-1">
-    <h1 class="text-xl md:text-2xl 2xl:text-[28px] font-semibold leading-tight">{{ title() }}</h1>
+    <h1 class="text-xl md:text-2xl 2xl:text-[28px] font-extrabold tracking-tight leading-tight">{{ title() }}</h1>
     <p class="mt-1 text-sm text-mute num">
       Jornada {{ expectedLabel() }} · {{ schedule().weeklyMinutes / 60 }}h por semana · tolerância ±{{ schedule().toleranceMin }} min
     </p>

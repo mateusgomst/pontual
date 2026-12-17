@@ -115,7 +115,7 @@ export default class SettingsPage {
     this.draft.set({
       id: null,
       validFrom: this.clock.today(),
-      weeklyHours: 42,
+      weeklyHours: 40,
       workdays: [...base.workdays],
       toleranceMin: base.toleranceMin,
       gainMin: base.gainMin,

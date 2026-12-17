@@ -16,6 +16,7 @@ banco de horas dia a dia. Tudo fica no navegador: sem conta, sem servidor.
 ## Regras de cálculo
 
 - **Jornada diária** = carga semanal ÷ dias úteis (44h em 5 dias = 8h48; 42h = 8h24; 40h = 8h).
+- **Padrão:** 42h por semana, de segunda a sexta (8h24 por dia). Ajuste em Configurações.
 - **Vigências:** cada regra vale a partir de uma data. Mudar a carga não altera os dias anteriores.
 - **Tolerância** (padrão ±10 min): total dentro da faixa conta como a jornada exata.
 - **Saída prevista:** entrada do período aberto + (jornada − tolerância − já trabalhado).

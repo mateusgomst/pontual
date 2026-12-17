@@ -102,6 +102,6 @@ export function parsePrefs(raw: Record<string, unknown>): Prefs {
 /** URL do Google Fonts com os pesos usados pela interface. */
 export function googleFontUrl(font: string, text?: string): string {
   const family = font.replace(/ /g, '+');
-  const base = `https://fonts.googleapis.com/css2?family=${family}:wght@400;500;600;700&display=swap`;
+  const base = `https://fonts.googleapis.com/css2?family=${family}:wght@400;500;600;700;800&display=swap`;
   return text ? `${base}&text=${encodeURIComponent(text)}` : base;
 }

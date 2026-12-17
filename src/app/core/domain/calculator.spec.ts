@@ -16,7 +16,7 @@ const p = (start: string | null, end: string | null): Period => ({
   start: start ? t(start) : null,
   end: end ? t(end) : null,
 });
-const S44 = DEFAULT_SCHEDULE;
+const S44: Schedule = { ...DEFAULT_SCHEDULE, weeklyMinutes: 44 * 60 };
 const S42: Schedule = { ...S44, id: 's42', validFrom: '2026-12-01', weeklyMinutes: 42 * 60 };
 const S40: Schedule = { ...S44, id: 's40', validFrom: '2027-06-01', weeklyMinutes: 40 * 60 };
 

@@ -17,7 +17,7 @@ describe('StoreService', () => {
 
   it('começa com a vigência padrão de 44h', () => {
     const s = make();
-    expect(s.schedules()[0].weeklyMinutes).toBe(2640);
+    expect(s.schedules()[0].weeklyMinutes).toBe(2520);
   });
 
   it('persiste e recarrega batidas', () => {

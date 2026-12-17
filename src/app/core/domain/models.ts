@@ -38,7 +38,7 @@ export interface Schedule {
 export const DEFAULT_SCHEDULE: Schedule = {
   id: 'default',
   validFrom: '2000-01-01',
-  weeklyMinutes: 44 * 60,
+  weeklyMinutes: 42 * 60,
   workdays: [1, 2, 3, 4, 5],
   toleranceMin: 10,
   gainMin: 21,
