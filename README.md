@@ -36,7 +36,8 @@
 ## Regras de cálculo
 
 - **Jornada diária** = carga semanal ÷ dias úteis (44h em 5 dias = 8h48; 42h = 8h24; 40h = 8h).
-- **Padrão:** 42h por semana, de segunda a sexta (8h24 por dia). Ajuste em Configurações.
+- **Padrão:** 44h por semana (8h48 por dia) até 15/12/2026 e 42h (8h24) a partir de 16/12/2026, de segunda
+  a sexta, como cobra o ERP. Ajuste em Configurações.
 - **Vigências:** cada regra vale a partir de uma data. Mudar a carga não altera os dias anteriores.
 - **Tolerância** (padrão ±10 min): total dentro da faixa conta como a jornada exata.
 - **Saída prevista:** entrada do período aberto + (jornada − tolerância − já trabalhado).

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { STORAGE_KEY } from './app-data';
+import { DEFAULT_SCHEDULE } from '../domain/models';
+import { STORAGE_KEY, emptyData } from './app-data';
 import { StoreService } from './store.service';
 
 function make(): StoreService {
@@ -15,9 +16,24 @@ function persisted(): any {
 describe('StoreService', () => {
   beforeEach(() => localStorage.clear());
 
-  it('começa com a vigência padrão de 44h', () => {
+  it('começa com 44h e passa a 42h em 16/12/2026', () => {
     const s = make();
-    expect(s.schedules()[0].weeklyMinutes).toBe(2520);
+    expect(s.schedules().map((x) => [x.validFrom, x.weeklyMinutes])).toEqual([
+      ['2000-01-01', 2640],
+      ['2026-12-16', 2520],
+    ]);
+  });
+
+  it('troca a vigência padrão antiga, nunca editada, pelas novas', () => {
+    const old = { ...emptyData(), schedules: [{ ...DEFAULT_SCHEDULE }] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
+    expect(make().schedules().map((x) => x.weeklyMinutes)).toEqual([2640, 2520]);
+  });
+
+  it('mantém a vigência que o usuário editou', () => {
+    const mine = { ...DEFAULT_SCHEDULE, toleranceMin: 5 };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...emptyData(), schedules: [mine] }));
+    expect(make().schedules()).toEqual([mine]);
   });
 
   it('persiste e recarrega batidas', () => {

@@ -44,3 +44,13 @@ export const DEFAULT_SCHEDULE: Schedule = {
   toleranceMin: 10,
   gainMin: 21,
 };
+
+/**
+ * Vigências de quem abre o app pela primeira vez: 44h (8h48) até 15/12/2026 e 42h (8h24) a partir
+ * de 16/12/2026, a data em que o ERP passou a cobrar 8h24.
+ * ponytail: data fixa da empresa; vira configuração se outro time usar outra data.
+ */
+export const DEFAULT_SCHEDULES: readonly Schedule[] = [
+  { ...DEFAULT_SCHEDULE, weeklyMinutes: 44 * 60 },
+  { ...DEFAULT_SCHEDULE, id: '42h-2026-12-16', validFrom: '2026-12-16' },
+];

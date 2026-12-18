@@ -1,4 +1,4 @@
-import { DAY_KINDS, DEFAULT_SCHEDULE, DayRecord, IsoDate, Period, Schedule } from '../domain/models';
+import { DAY_KINDS, DEFAULT_SCHEDULE, DEFAULT_SCHEDULES, DayRecord, IsoDate, Period, Schedule } from '../domain/models';
 import { isIsoDate } from '../domain/time';
 import { DEFAULT_PREFS, Prefs, parsePrefs } from '../appearance';
 
@@ -17,7 +17,7 @@ export function emptyData(): AppData {
   return {
     version: 1,
     days: {},
-    schedules: [{ ...DEFAULT_SCHEDULE }],
+    schedules: DEFAULT_SCHEDULES.map((s) => ({ ...s, workdays: [...s.workdays] })),
     prefs: { ...DEFAULT_PREFS },
   };
 }
@@ -71,10 +71,12 @@ export function parseAppData(raw: unknown): AppData {
   if (!Array.isArray(schedules) || !schedules.length || !schedules.every(isSchedule)) {
     throw new Error('Campo "schedules" inválido.');
   }
+  // Quem nunca mexeu na vigência antiga (42h desde sempre) recebe as vigências padrão novas.
+  const untouched = schedules.length === 1 && JSON.stringify(schedules[0]) === JSON.stringify(DEFAULT_SCHEDULE);
   return {
     version: 1,
     days: days as Record<IsoDate, DayRecord>,
-    schedules: schedules as Schedule[],
+    schedules: untouched ? emptyData().schedules : (schedules as Schedule[]),
     prefs: parsePrefs(isObj(raw['prefs']) ? raw['prefs'] : {}),
   };
 }
